@@ -2,7 +2,7 @@ name: Coding
 description: Create a well-defined development coding task
 title: "[Coding]: "
 labels: ["coding", "triage"]
-type: task
+type: coding
  
   
 body:

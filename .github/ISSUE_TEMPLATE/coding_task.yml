@@ -1,6 +1,6 @@
-name: coding
+name: Coding
 description: Create a well-defined development coding task
-title: "[coding]: "
+title: "[Coding]: "
 labels: ["coding", "triage"]
 type: task
  

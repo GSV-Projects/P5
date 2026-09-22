@@ -1,7 +1,7 @@
 name: Writing
-description: Create a well-defined development coding task
+description: Create a well-defined writing task
 title: "[Writing]: "
-labels: ["writing", "task"]
+labels: ["writing"]
 type: task
  
   

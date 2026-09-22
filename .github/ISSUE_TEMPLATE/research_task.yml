@@ -1,0 +1,109 @@
+name: Research
+description: Create a well-defined research task
+title: "[Research]: "
+labels: ["triage"]
+type: research
+ 
+  
+body:
+
+  # --------------------------------------------------
+  # Description
+  # --------------------------------------------------
+
+  - type: markdown
+    attributes:
+      value: |
+        ## Before creating this issue
+
+        Please make sure the issue contains enough information for someone else
+        to understand and work on it without needing additional context.
+
+        **Definition of Ready (DoR):**
+        - The problem or goal is clearly described
+        - Acceptance criteria are defined
+        - Relevant context is provided
+        - Dependencies and blockers are identified
+        - The scope is reasonably clear
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: What needs to be done, changed, or investigated?
+      placeholder: |
+        Describe the problem, feature, improvement, or task.
+    validations:
+      required: true
+
+  # --------------------------------------------------
+  # Acceptance Criteria
+  # --------------------------------------------------
+
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance Criteria
+      description: What conditions must be fulfilled for this issue to be considered complete?
+      placeholder: |
+        - [ ] The application does X
+        - [ ] The user can do Y
+        - [ ] Error case Z is handled
+    validations:
+      required: true
+
+  # --------------------------------------------------
+  # Definition of Ready
+  # --------------------------------------------------
+
+  - type: checkboxes
+    id: definition-of-ready
+    attributes:
+      label: Definition of Ready
+      description: Confirm that the issue contains enough information to begin work.
+      options:
+        - label: The goal or problem is clearly described
+          required: true
+        - label: The scope of the issue is understood
+          required: true
+        - label: Acceptance criteria are defined
+          required: true
+        - label: Relevant context and documentation are provided
+          required: true
+        - label: Dependencies and potential blockers have been identified
+          required: true
+        - label: The issue is small enough to be completed within a reasonable timeframe
+          required: true
+
+  # --------------------------------------------------
+  # Additional Information
+  # --------------------------------------------------
+
+  - type: textarea
+    id: additional-information
+    attributes:
+      label: Additional Information
+      description: Add anything else that might be useful.
+      placeholder: |
+        Screenshots, links, examples, related issues, etc.
+    validations:
+      required: false
+
+  # --------------------------------------------------
+  # Final Checklist
+  # --------------------------------------------------
+
+  - type: checkboxes
+    id: final-checklist
+    attributes:
+      label: Issue Quality Checklist
+      description: Final check before submitting the issue.
+      options:
+        - label: I have searched for existing issues to avoid duplicates
+          required: true
+        - label: I have provided enough information for someone else to understand the issue
+          required: true
+        - label: I have linked relevant issues, documentation, or resources
+          required: false
+        - label: I have kept the scope focused
+          required: true

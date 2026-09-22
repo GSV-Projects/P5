@@ -35,20 +35,6 @@ body:
       required: true
 
   # --------------------------------------------------
-  # Motivation / Context
-  # --------------------------------------------------
-
-  - type: textarea
-    id: context
-    attributes:
-      label: Context
-      description: Why is this issue needed? Include relevant background or motivation.
-      placeholder: |
-        Explain why this issue exists and provide any relevant background.
-    validations:
-      required: true
-
-  # --------------------------------------------------
   # Acceptance Criteria
   # --------------------------------------------------
 
@@ -62,7 +48,7 @@ body:
         - [ ] The user can do Y
         - [ ] Error case Z is handled
     validations:
-      required: true
+      required: false
 
   # --------------------------------------------------
   # Definition of Ready

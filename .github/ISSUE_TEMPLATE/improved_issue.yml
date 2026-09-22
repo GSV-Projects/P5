@@ -1,6 +1,6 @@
 name: Standard Issue
 description: Create a well-defined issue ready for discussion or implementation
-title: "['Type of Issue']: "
+title: "['issue_type']: "
 labels:
   - "needs-triage"
 body:

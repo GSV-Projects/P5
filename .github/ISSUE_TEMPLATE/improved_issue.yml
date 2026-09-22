@@ -1,8 +1,10 @@
-name: Standard Issue
-description: Create a well-defined issue ready for discussion or implementation
-title: "['issue_type']: "
+name: Task
+description: Create a well-defined development task
+title: "[Task]: "
 labels:
-  - "needs-triage"
+  - "status:Product Backlog"
+  - "type:task"
+  
 body:
 
   # --------------------------------------------------

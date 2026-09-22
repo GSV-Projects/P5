@@ -1,9 +1,10 @@
-name: Task
-description: Create a well-defined development task
-title: "[Task]: "
+name: coding
+description: Create a well-defined development coding task
+title: "[coding]: "
 labels:
-  - "type:Task"
-  - "status:Triage"
+  - "coding"
+type:
+  - "Task"
  
   
 body:

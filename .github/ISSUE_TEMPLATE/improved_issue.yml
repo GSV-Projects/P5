@@ -2,8 +2,9 @@ name: Task
 description: Create a well-defined development task
 title: "[Task]: "
 labels:
-  - "status:Product Backlog"
-  - "type:task"
+  - "type:Task"
+  - "status:Triage"
+ 
   
 body:
 
@@ -50,7 +51,7 @@ body:
         - [ ] The user can do Y
         - [ ] Error case Z is handled
     validations:
-      required: false
+      required: true
 
   # --------------------------------------------------
   # Definition of Ready

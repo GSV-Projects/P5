@@ -1,8 +1,8 @@
 name: Writing
 description: Create a well-defined writing task
 title: "[Writing]: "
-labels: ["writing"]
-type: task
+labels: ["documentation", "triage"]
+type: writing
  
   
 body:

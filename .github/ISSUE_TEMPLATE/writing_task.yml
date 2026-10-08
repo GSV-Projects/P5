@@ -14,7 +14,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        **Definition of Ready (DoR):**
+        ## Definition of Ready (DoR):
         - The problem or goal is clearly described
         - Acceptance criteria are defined
         - Relevant context is provided

@@ -1,8 +1,8 @@
-name: Writing
+name: OLD
 description: Create a well-defined writing task
-title: "[Writing]: "
+title: "[OLD]: "
 labels: ["documentation", "triage"]
-type: writing
+type: OLD
  
   
 body:

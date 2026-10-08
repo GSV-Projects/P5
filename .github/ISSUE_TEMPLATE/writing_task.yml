@@ -16,10 +16,7 @@ body:
       value: |
         ## Before creating this issue
 
-        Please make sure the issue contains enough information for someone else
-        to understand and work on it without needing additional context.
-
-        **Definition of Ready (DoR):**
+        ## Definition of Ready (DoR):
         - The problem or goal is clearly described
         - Acceptance criteria are defined
         - Relevant context is provided

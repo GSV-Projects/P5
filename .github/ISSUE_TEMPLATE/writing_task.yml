@@ -50,7 +50,7 @@ body:
         - [ ] The user can do Y
         - [ ] Error case Z is handled
     validations:
-      required: true
+      required: false
 
   # --------------------------------------------------
   # Definition of Ready
@@ -62,17 +62,7 @@ body:
       label: Definition of Ready
       description: Confirm that the issue contains enough information to begin work.
       options:
-        - label: The goal or problem is clearly described
-          required: true
-        - label: The scope of the issue is understood
-          required: true
-        - label: Acceptance criteria are defined
-          required: true
-        - label: Relevant context and documentation are provided
-          required: true
-        - label: Dependencies and potential blockers have been identified
-          required: true
-        - label: The issue is small enough to be completed within a reasonable timeframe
+        - label: Task or problem meets requirements of DoR
           required: true
 
   # --------------------------------------------------

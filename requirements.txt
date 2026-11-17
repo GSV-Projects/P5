@@ -1,0 +1,10 @@
+pandas
+matplotlib
+pytest
+numpy
+scikit-learn
+seaborn
+holidays
+openmeteo-requests
+requests-cache 
+retry-requests

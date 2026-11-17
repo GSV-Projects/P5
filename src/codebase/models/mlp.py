@@ -1,0 +1,112 @@
+# importing modules and packages
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.neural_network._multilayer_perceptron import MLPRegressor as MLP
+from sklearn.metrics import mean_squared_error, mean_absolute_error
+from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import GridSearchCV
+import warnings
+
+def read_file(file):
+    df = pd.read_csv(file, parse_dates=["timestamp"])
+    filtered_df = df[df[['generated_kW', 'consumed_kW']].notnull().all(axis=1)]
+    return filtered_df
+
+def setup(dataframe, node):
+    dataframe = dataframe.set_index("timestamp")
+    dataframe = dataframe[dataframe["gridElementId"] == node]
+    active_power = dataframe['consumed_kW'] - dataframe['generated_kW']
+    return dataframe, active_power
+
+def scatter_plot(active_power):
+    sns.scatterplot(x='timestamp', y=active_power, data=df)
+    plt.show()
+
+def preprocessing(dataframe, active_power):
+    y = active_power
+    x = pd.DataFrame({
+        "hour": dataframe.index.hour + dataframe.index.minute / 60,
+        "dayofweek": dataframe.index.dayofweek,
+    }, index=dataframe.index)
+
+    print(dataframe.index.dayofweek)
+    # creating train and test sets
+    X_train, X_test, y_train, y_test = train_test_split(
+    x, y, test_size=0.3, random_state=101)
+    return X_train, X_test, y_train, y_test
+
+def model(X_train, X_test, y_train, y_test):
+    warnings.filterwarnings("ignore", category=RuntimeWarning, module="sklearn.utils.extmath")
+    # creating a regression model
+    model = MLP()
+
+    ### Hyperparameter tuning
+        # Define the parameter grid to search over
+    param_grid = {
+        'alpha': [0.001, 0.01, 0.1],
+        'learning_rate_init': [0.001, 0.3, 0.01],
+        'hidden_layer_sizes': [(64, 32), (64,16),(16,8)]
+    }
+    
+    # Create a GridSearchCV object
+    grid_search = GridSearchCV(
+        estimator=model, param_grid=param_grid, cv=5, n_jobs=15)
+    
+    # Fit the GridSearchCV object to the training data
+    grid_search.fit(X_train, y_train)
+    
+    # Print the best hyperparameters and corresponding accuracy score
+    print("Best Hyperparameters: ", grid_search.best_params_)
+    print("Best Accuracy Score: {:.2f}%".format(grid_search.best_score_ * 100))
+    
+    # Evaluate the model on the test set
+    best_svm = grid_search.best_estimator_
+    test_accuracy = best_svm.score(X_test, y_test)
+    print("Test Accuracy: {:.2f}%".format(test_accuracy * 100))
+
+    ###
+
+    scaler = StandardScaler()
+    X_train_s = scaler.fit_transform(X_train)   # fit on train only
+    X_test_s = scaler.transform(X_test)         # reuse train statistics
+
+    model.set_params(
+        hidden_layer_sizes=(64, 32), 
+        alpha=0.01,                 # stronger L2 regularization    
+        random_state=101, 
+        learning_rate_init=0.001, 
+        batch_size=32,       # ~9 updates per epoch instead of 2. Change these when we use our own dataset
+        max_iter=1000,       # allow more epochs. Change these when we use our own dataset (200 epochs is probably fine)
+        verbose=True,
+        n_iter_no_change=20,
+        early_stopping=True,        # holds out 10% of train to decide when to stop
+    )
+
+    # fitting the model, which is the training process
+    model.fit(X_train_s, y_train)
+
+    # making predictions only passing the independent variables in (the set X)
+    predictions = model.predict(X_test_s)
+
+    print("Parameters for the model: " + str(model.get_params()))
+
+    plt.plot(model.loss_curve_)
+    plt.show()
+    # model evaluation
+    print('mean_squared_error : ', 0.5*mean_squared_error(y_test, predictions))
+    print('mean_absolute_error : ', mean_absolute_error(y_test, predictions))
+
+def main():
+    warnings.filterwarnings("ignore", category=RuntimeWarning, module="sklearn.utils.extmath")
+    nodes = [26, 27, 28, 29, 32, 34, 35, 36, 37, 43, 44]
+    df = read_file('src/data/PowerMeasurement2025.csv')
+    dataframe, active_power = setup(df, 32)
+    #scatter_plot(active_power)
+    X_train, X_test, y_train, y_test = preprocessing(dataframe, active_power)
+    model(X_train, X_test, y_train, y_test)
+
+main()

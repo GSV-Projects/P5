@@ -1,12 +1,11 @@
 import pandas as pd
 import numpy as np
 from datetime import date
-import matplotlib.pyplot as plt
 
 import holidays
 
 
-df = pd.read_csv("Data/PowerMeasurement2025.csv", sep=None, engine="python")
+df = pd.read_csv("src/data/PowerMeasurement2025.csv", sep=None, engine="python")
 
 # Filter out node 41
 df = df[df.iloc[:,1] != 41]

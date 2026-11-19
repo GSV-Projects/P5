@@ -13,7 +13,7 @@ def dataClean():
     Function to be called in main for data cleaning
     
     Returns:
-        Array of Dataframes for all nodes, with features and active power.
+        array: Array of Dataframes for all nodes, with features and active power.
     '''
     List_of_DF = [] 
     df = readCSV("src/data/PowerMeasurement2025.csv") # Read data from GridData csv

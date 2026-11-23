@@ -1,70 +1,110 @@
 import pandas as pd
 import numpy as np
 from datetime import date
+import holidays #Holidays library
 
-import holidays
-
-
-df = pd.read_csv("src/data/PowerMeasurement2025.csv", sep=None, engine="python")
-
-# Filter out node 41
-df = df[df.iloc[:,1] != 41]
-
-nodes = [25,26,27,28,29,32,34,35,36,37,43,44]
-List_of_DF = []
-
-for node in nodes:
-    d = df[df.iloc[:,1] == node]
-    d = d.iloc[:-1]
-
-    y = d.iloc[:, 2] - d.iloc[:, 3]          # active power
-    #filtered = df.dropna(subset=[df.columns[2], df.columns[3]])
-
-    # Time and time related stuff
-    Time = pd.to_datetime(d.iloc[:, 0])
-    hour_sin = np.sin(2* np.pi *(Time.dt.hour + Time.dt.minute / 60) / 24)
-    hour_cos = np.cos(2* np.pi * (Time.dt.hour + Time.dt.minute / 60) / 24)
-
-    #weekday = Time.dt.weekday
-    weekday_sin = np.sin(2* np.pi *(Time.dt.day_of_week) / 7)
-    weekday_cos = np.cos(2* np.pi * (Time.dt.day_of_week) / 7)
+# Global variables
+nodes = [25,26,27,28,29,32,34,35,36,37,43,44] # Given Nodes in dataset
 
 
-    month = Time.dt.month
 
-    # Lagged values
-    laggedDay = y.shift(96) # 24 (hours) * 4 (intervals of 15 min)
-    laggedWeek = y.shift(672) # 24 (hours) * 4 (intervals of 15 min) * 7 (days in a week)
+def dataClean():
+    '''
+    Function to be called in main for data cleaning
+    
+    Returns:
+        array: Array of Dataframes for all nodes, with features and active power.
+    '''
+    List_of_DF = [] 
+    df = readCSV("src/data/PowerMeasurement2025.csv") # Read data from GridData csv
+
+    dfAPI = readCSV("src/data/api_data.csv") # Read data from API csv
+
+    List_of_DF=extract_and_clean(df, dfAPI) # Extract and clean the features and put in datafram
+    return List_of_DF
 
 
-    # Holidays
-    de_holidays = holidays.country_holidays('DE', subdiv='BY', years=2025)
-    holiday = Time.dt.date.isin(sorted(de_holidays.keys())).astype(int)
+def readCSV(path):
+    '''
+    Function for reading path for CSV files
+
+    Args: 
+        path (String): path to the csv
+
+    Returns:
+        df: Dataframe of the csv file
+    '''
+    return pd.read_csv(path, sep=None, engine="python")
 
 
 
 
+def extract_and_clean(df, dfAPI):
+    '''
+    Function for filtering columns.
+    Extracting time, weekday, lagged values and holidays.
+    Creating dataFrame and concatenation with API dataframe. 
 
-    X = pd.DataFrame({
-        "time": Time.dt.hour + Time.dt.minute / 60,
-        "hour_sin": hour_sin,
-        "hour_cos": hour_cos,
-        "weekday_sin": weekday_sin,
-        "weekday_cos": weekday_cos,
-        "month": month,
-        "laggedDay": laggedDay,
-        "laggedWeek": laggedWeek,
-        "holiday": holiday,
-        'Active_power': y
-    }, index=Time.index)
+    Args:
+        df (df): First dataframe.
+        dfAPI (df): Second dataframe.
 
-    List_of_DF.append(X)
+    Returns:
+        array: Array of dataframes.
+    '''
+
+    dfAPI = dfAPI.drop(dfAPI.columns[[0, 1]], axis=1)  # Drop column 0 and 1 from API csv as they are dublicate
+    
+    df = df[df.iloc[:,1] != 41] # Filter out node 41
+
+    frames =[]
+
+    # Create a new dataframe for each node
+    for node in nodes:
+        d = df[df.iloc[:,1] == node] # Node number
+        d = d.iloc[:-1] # Remove last row so it aligns with API data
+
+        y = d.iloc[:, 2] - d.iloc[:, 3] # Active power = consumes_kW - generated_kW
+
+        # Conversion of hours with cyclical time encoding
+        Time = pd.to_datetime(d.iloc[:, 0])
+        hour_sin = np.sin(2* np.pi *(Time.dt.hour + Time.dt.minute / 60) / 24)
+        hour_cos = np.cos(2* np.pi * (Time.dt.hour + Time.dt.minute / 60) / 24)
+
+        # Conversion of weekday with cyclical time encoding
+        weekday_sin = np.sin(2* np.pi *(Time.dt.day_of_week) / 7)
+        weekday_cos = np.cos(2* np.pi * (Time.dt.day_of_week) / 7)
+
+        # Month
+        month = Time.dt.month
+
+        # Lagged values
+        laggedDay = y.shift(96) # 24 (hours) * 4 (intervals of 15 min)
+        laggedWeek = y.shift(672) # 24 (hours) * 4 (intervals of 15 min) * 7 (days in a week)
 
 
+        # Collecting german holidays with specified subdiv as the state 'bayern' and year '2025'.
+        de_holidays = holidays.country_holidays('DE', subdiv='BY', years=2025)
+        holiday = Time.dt.date.isin(sorted(de_holidays.keys())).astype(int)
 
+        # Create dataframe with specified columns as follows: 
+        X = pd.DataFrame({
+            "time": Time.dt.hour + Time.dt.minute / 60,
+            "hour_sin": hour_sin,
+            "hour_cos": hour_cos,
+            "weekday_sin": weekday_sin,
+            "weekday_cos": weekday_cos,
+            "month": month,
+            "laggedDay": laggedDay,
+            "laggedWeek": laggedWeek,
+            "holiday": holiday
+        }, index=Time.index)
 
-print(List_of_DF[11])
-
+        # Concatinates the created dataframe with the API dataframe and then concatinates active power as a column in the end
+        new_df = pd.concat([X.reset_index(drop=True), dfAPI.reset_index(drop=True), pd.DataFrame({"Active_power": y}).reset_index(drop=True)],axis=1)
+        new_df = new_df.dropna() # Drops rows with NA values
+        frames.append(new_df)
+    return frames
 
 
 

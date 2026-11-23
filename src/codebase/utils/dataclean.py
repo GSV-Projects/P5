@@ -6,14 +6,12 @@ import holidays #Holidays library
 # Global variables
 nodes = [25,26,27,28,29,32,34,35,36,37,43,44] # Given Nodes in dataset
 
-
-
 def dataClean():
     '''
     Function to be called in main for data cleaning
     
     Returns:
-        array: Array of Dataframes for all nodes, with features and active power.
+        list: list of Dataframes for all nodes, with features and active power.
     '''
     List_of_DF = [] 
     df = readCSV("src/data/PowerMeasurement2025.csv") # Read data from GridData csv
@@ -22,7 +20,6 @@ def dataClean():
 
     List_of_DF=extract_and_clean(df, dfAPI) # Extract and clean the features and put in datafram
     return List_of_DF
-
 
 def readCSV(path):
     '''
@@ -36,9 +33,6 @@ def readCSV(path):
     '''
     return pd.read_csv(path, sep=None, engine="python")
 
-
-
-
 def extract_and_clean(df, dfAPI):
     '''
     Function for filtering columns.
@@ -50,7 +44,7 @@ def extract_and_clean(df, dfAPI):
         dfAPI (df): Second dataframe.
 
     Returns:
-        array: Array of dataframes.
+        list: list of dataframes.
     '''
 
     dfAPI = dfAPI.drop(dfAPI.columns[[0, 1]], axis=1)  # Drop column 0 and 1 from API csv as they are dublicate
@@ -105,6 +99,3 @@ def extract_and_clean(df, dfAPI):
         new_df = new_df.dropna() # Drops rows with NA values
         frames.append(new_df)
     return frames
-
-
-

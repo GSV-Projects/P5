@@ -24,7 +24,7 @@ def api_client_openmeteo():
         "longitude": 12.651101,
         "start_date": "2025-01-01",
         "end_date": "2025-11-22",
-        "minutely_15": ["precipitation", "temperature_2m", "wind_gusts_10m", "wind_speed_10m", "global_tilted_irradiance_instant", "snowfall", "wind_speed_80m", "relative_humidity_2m", "dew_point_2m", "wind_direction_10m", "wind_direction_80m", "sunshine_duration", "apparent_temperature", "snowfall_height", "is_day", "shortwave_radiation_instant"],
+        "minutely_15": ["precipitation", "temperature_2m", "wind_gusts_10m", "wind_speed_10m", "global_tilted_irradiance_instant", "snowfall", "wind_speed_80m", "relative_humidity_2m", "dew_point_2m", "wind_direction_10m", "wind_direction_80m", "sunshine_duration", "snowfall_height", "is_day", "shortwave_radiation_instant"],
         "timezone": "Europe/Berlin",
     }
     responses = openmeteo.weather_api(url, params = params)
@@ -61,10 +61,9 @@ def request_api_meteo():
     minutely_15_wind_direction_10m = minutely_15.Variables(9).ValuesAsNumpy()
     minutely_15_wind_direction_80m = minutely_15.Variables(10).ValuesAsNumpy()
     minutely_15_sunshine_duration = minutely_15.Variables(11).ValuesAsNumpy()
-    minutely_15_apparent_temperature = minutely_15.Variables(12).ValuesAsNumpy()
-    minutely_15_snowfall_height = minutely_15.Variables(13).ValuesAsNumpy()
-    minutely_15_is_day = minutely_15.Variables(14).ValuesAsNumpy()
-    minutely_15_shortwave_radiation_instant = minutely_15.Variables(15).ValuesAsNumpy()
+    minutely_15_snowfall_height = minutely_15.Variables(12).ValuesAsNumpy()
+    minutely_15_is_day = minutely_15.Variables(13).ValuesAsNumpy()
+    minutely_15_shortwave_radiation_instant = minutely_15.Variables(14).ValuesAsNumpy()
     
     # Convert the API's Unix timestamps into a list of timezone-aware datetimes for the requested location
     minutely_15_data = {
@@ -89,7 +88,6 @@ def request_api_meteo():
     minutely_15_data["wind_direction_10m"] = minutely_15_wind_direction_10m
     minutely_15_data["wind_direction_80m"] = minutely_15_wind_direction_80m
     minutely_15_data["sunshine_duration"] = minutely_15_sunshine_duration
-    minutely_15_data["apparent_temperature"] = minutely_15_apparent_temperature
     minutely_15_data["snowfall_height"] = minutely_15_snowfall_height
     minutely_15_data["is_day"] = minutely_15_is_day
     minutely_15_data["shortwave_radiation_instant"] = minutely_15_shortwave_radiation_instant

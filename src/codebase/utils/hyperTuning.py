@@ -4,23 +4,25 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import GridSearchCV, RandomizedSearchCV
 from scipy.stats import randint
 
-def gridSearch_CV (model, params, X, y):
+def gridSearch_CV(model, params, X, y):
     grid_search = GridSearchCV(
         estimator=model,
         param_grid=params,
         cv=5,
-        n_jobs=-1
+        n_jobs=15,
+        verbose=1
     )
     return grid_search.fit(X, y)
 
-def randomizedSearch_CV (model, params, X, y):
+def randomizedSearch_CV(model, params, X, y):
     random_search = RandomizedSearchCV(
         estimator=model,
         param_distributions=params,
         n_iter=10,
         cv=5,
         random_state=42,
-        n_jobs=-1
+        n_jobs=15,
+        verbose=1
     )
     return random_search.fit(X, y)
 
@@ -56,4 +58,4 @@ def main():
     print(rand.best_params_)
     print("Score:", rand.best_score_)
 
-main()
+#main()

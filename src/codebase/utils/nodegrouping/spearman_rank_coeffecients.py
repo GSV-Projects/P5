@@ -1,36 +1,53 @@
-import pandas as pd
-from scipy.stats import spearmanr
 import numpy as np
-
-#TODO : 1. 'Fix so we dont read from csv', 2. Fix into class
+from scipy.stats import spearmanr
 
 
 class spearman_rank_calc:
-    def __init__(self, dataset):
-        self.nodes = [26,27,28,29,32,34,36,37,43] 
-        self.coefficient_matrix = np.zeros((9,9))
+    def __init__(self, dataset, nodes):
+        self.nodes = nodes
         self.df = dataset
 
-    def load_active_power(self): # Check and ensure correct path
-        self.df["active_power"] = self.df["consumed_kW"] - self.df["generated_kW"]
-        return self.df.pivot_table(
+    def load_active_power(self):
+        # Avoid modifying the original DataFrame
+        active_power = (
+            self.df["consumed_kW"] - self.df["generated_kW"]
+        )
+
+        return self.df.assign(
+            active_power=active_power
+        ).pivot_table(
             index="timestamp",
             columns="gridElementId",
             values="active_power",
             aggfunc="mean",
         )
 
-
     def spearman_matrix_calc(self):
         power = self.load_active_power()
 
-        for i, node_a in enumerate(self.nodes):
-            for j, node_b in enumerate(self.nodes):
-                if node_a == node_b:
-                    pair = power[[node_a]].dropna()
-                else:
-                    pair = power[[node_a, node_b]].dropna()
-                rho = spearmanr(pair[node_a], pair[node_b])[0]
-                self.coefficient_matrix[i,j] = rho
-        return self.coefficient_matrix
+        n = len(self.nodes)
+        distance_matrix = np.zeros((n, n))
 
+        for i in range(n):
+            for j in range(i + 1, n):
+                node_a = self.nodes[i]
+                node_b = self.nodes[j]
+
+                # Align observations by timestamp and remove missing pairs
+                pair = power[[node_a, node_b]].dropna()
+
+                rho = spearmanr(
+                    pair[node_a],
+                    pair[node_b]
+                )[0]
+
+                # Treat undefined correlations as incompatible
+                if not np.isfinite(rho):
+                    distance = 2.0
+                else:
+                    distance = 1 - rho
+
+                distance_matrix[i, j] = distance
+                distance_matrix[j, i] = distance
+
+        return distance_matrix

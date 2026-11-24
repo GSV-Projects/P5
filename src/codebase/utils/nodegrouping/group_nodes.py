@@ -2,6 +2,7 @@ from mean_pairwise_difference import mean_pairwise_diff
 from spearman_rank_coeffecients import spearman_rank_calc
 from sklearn.cluster import AgglomerativeClustering
 import pandas as pd
+from mean_difference import mean_diff
 
 class group_nodes:
     def __init__(self, dataset):
@@ -44,6 +45,10 @@ class group_nodes:
         df = self.df
         d_matrix = mean_pairwise_diff(df).distance_matrix_calc()
 
+        b_matrix = mean_diff(df).distance_matrix_calc()
+        print(b_matrix)
+        
+
         magnitude_clustering = AgglomerativeClustering(
             n_clusters=None,
             distance_threshold=35,
@@ -51,7 +56,7 @@ class group_nodes:
             linkage="average",
         )
 
-        magnitude_labels = magnitude_clustering.fit_predict(d_matrix)
+        magnitude_labels = magnitude_clustering.fit_predict(b_matrix)
 
         groups_dict = {}
 

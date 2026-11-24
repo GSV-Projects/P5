@@ -7,24 +7,7 @@ class spearman_rank_calc:
         self.nodes = nodes
         self.df = dataset
 
-    def load_active_power(self):
-        # Avoid modifying the original DataFrame
-        active_power = (
-            self.df["consumed_kW"] - self.df["generated_kW"]
-        )
-
-        return self.df.assign(
-            active_power=active_power
-        ).pivot_table(
-            index="timestamp",
-            columns="gridElementId",
-            values="active_power",
-            aggfunc="mean",
-        )
-
     def spearman_matrix_calc(self):
-        power = self.load_active_power()
-
         n = len(self.nodes)
         distance_matrix = np.zeros((n, n))
 
@@ -34,7 +17,7 @@ class spearman_rank_calc:
                 node_b = self.nodes[j]
 
                 # Align observations by timestamp and remove missing pairs
-                pair = power[[node_a, node_b]].dropna()
+                pair = self.df[[node_a, node_b]].dropna()
 
                 rho = spearmanr(
                     pair[node_a],

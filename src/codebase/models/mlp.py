@@ -11,9 +11,7 @@ from sklearn.metrics import mean_squared_error, mean_absolute_error
 from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import GridSearchCV
 from scipy.stats import loguniform
-from sklearn.model_selection import cross_val_score
-from sklearn.model_selection import cross_validate
-from codebase.utils.hyperTuning import gridSearch_CV, randomizedSearch_CV
+from codebase.utils.hyperTuning import randomizedSearch_CV
 from sklearn.model_selection import TimeSeriesSplit
 
 warnings.filterwarnings("ignore", category=RuntimeWarning, module="sklearn.utils.extmath")
@@ -22,21 +20,27 @@ warnings.filterwarnings("ignore", category=RuntimeWarning, module="sklearn.utils
 param_grid = {
         'alpha': [0.001, 0.002, 0.003],
         'learning_rate_init': [0.01, 0.02, 0.03],
-        'hidden_layer_sizes': [(64, 32), (64,16),(16,8)],
-        'max_iter': [1000, 2000]
+        "learning_rate": ['adaptive'],
+        "hidden_layer_sizes": [
+                (32,), (64,), (128,),
+                (64, 32), (128, 64), (128, 64, 32),
+        ],
+        "max_iter": [10000]
     }
 
 param_dist = {
-    "hidden_layer_sizes": [
-        (32,), (64,), (128,),
-        (64, 32), (128, 64), (128, 64, 32),
-    ],
-    "activation": ["relu", "tanh"],
+    "activation": ["relu"],
+    "learning_rate": ['adaptive'],
     "solver": ["adam"],
-    "alpha": loguniform(1e-6, 1e-1),               # L2 regularization
-    "learning_rate_init": loguniform(1e-4, 1e-2),
-    "batch_size": [32, 64, 128, 256],
+    "shuffle": [False],
+    "random_state": [42],
     "beta_1": [0.9],                                # leave adam defaults
+    'max_iter': [100],
+    "verbose": [True],
+    "hidden_layer_sizes": [(64,), (128,), (64, 32), (128, 64)],
+    "batch_size": [64, 128],
+    "learning_rate_init": loguniform(5e-4, 1e-2),
+    "alpha": loguniform(1e-5, 1e-2),
 }
 
 # Function that reads the csv-file, and filters out entreis, where either generates or consumed is NaN.
@@ -70,7 +74,7 @@ def preprocessing(dataframe, active_power):
     # creating train and test sets
     # Her skal vi nok bruge time series split istedet for da det bare givet meget bedre mening for vores data
     X_train, X_test, y_train, y_test = train_test_split(
-    x, y, test_size=0.3, random_state=101)
+    x, y, test_size=0.3, random_state=101, shuffle=False)
     
     return X_train, X_test, y_train, y_test
 
@@ -87,22 +91,17 @@ def model(X_train, X_test, y_train, y_test):
     X_train_s = scaler.fit_transform(X_train)   # fit on train only
     X_test_s = scaler.transform(X_test)         # reuse train statistics
 
-    grid = gridSearch_CV(model, param_grid, X_train_s, y_train)
-    
-    # Print the best hyperparameters and corresponding accuracy score
-    print("Best Hyperparameters: ", grid.best_params_)
-    print("Best Accuracy Score: {:.2f}%".format(grid.best_score_ * 100))
+    #grid = gridSearch_CV(model, param_grid, X_train_s, y_train)
+    grid = randomizedSearch_CV(model, param_dist, 24, X_train_s, y_train)
 
-    # Tilføj noget CROSS VAL SCORE
-    scores = cross_val_score(model, X_train_s, y_train, cv=5)
-    scores2 = cross_validate(model, X_train_s, y_train)
-    print("scores")
-    print(scores2)
-    
+    # Print the best hyperparameters and corresponding accuracy score
+    print("Training: Best parameters:", grid.best_params_)
+    print("Training: Best cross-validation R²:", grid.best_score_)
+
     # Evaluate the model on the test set
     best_mlp = grid.best_estimator_
     test_accuracy = best_mlp.score(X_test_s, y_test)
-    print("Test Accuracy: {:.2f}%".format(test_accuracy * 100))
+    
 
     # making predictions only passing the independent variables in (the set X)
     predictions = best_mlp.predict(X_test_s)
@@ -112,9 +111,12 @@ def model(X_train, X_test, y_train, y_test):
     plt.plot(best_mlp.loss_curve_)
     plt.show()
 
-    # model evaluation
-    print('mean_squared_error : ', 0.5*mean_squared_error(y_test, predictions))
-    print('mean_absolute_error : ', mean_absolute_error(y_test, predictions))
+    # Not relevant for regressors #print("Test: Accuracy: {:.2f}%".format(test_accuracy * 100))
+    print("Test: R²:", grid.score(X_test_s, y_test))
+    print("Test: MSE:", mean_squared_error(y_test, predictions))
+    #print("Test RMSE:", np.sqrt(mean_squared_error(y_test, predictions)))
+    #print("Test MAE:", mean_absolute_error(y_test, predictions))
+
 
 def main():
     nodes = [26, 27, 28, 29, 32, 34, 35, 36, 37, 43, 44]

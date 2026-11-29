@@ -33,7 +33,7 @@ param_dist = {
     "learning_rate": ['adaptive'],
     "solver": ["adam"],
     "shuffle": [False],
-    "random_state": [42],
+    "random_state": [43],
     "beta_1": [0.9],                                # leave adam defaults
     'max_iter': [100],
     "verbose": [True],

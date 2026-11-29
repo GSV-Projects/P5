@@ -11,18 +11,17 @@ warnings.filterwarnings("ignore", category=RuntimeWarning)
 # 32 splits, 33 folds for time series splits
 
 tscv = TimeSeriesSplit(
-    n_splits=31, # svarer til en fold size på 14.26 dage worth af samples. Der er 16 folds.
-    test_size=(96*7) - 1
+    n_splits=31 # svarer til en fold size på 7.13 dage worth af samples. Der er 32 folds.
 )
 
 def randomizedSearch_CV(model, params, set_candidates, X, y):
     random_search = RandomizedSearchCV(
         estimator=model,
         param_distributions=params,
+        n_iter=set_candidates,
         n_jobs=15,
         cv=tscv,
         verbose=1,
-        random_state=42,
-        n_iter=set_candidates
+        random_state=43
     )
     return random_search.fit(X, y)

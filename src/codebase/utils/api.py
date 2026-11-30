@@ -24,7 +24,7 @@ def api_client_openmeteo():
         "longitude": 12.651101,
         "start_date": "2025-01-01",
         "end_date": "2025-11-22",
-        "minutely_15": ["global_tilted_irradiance_instant", "precipitation", "snowfall", "wind_gusts_10m", "wind_speed_80m", "temperature_2m"],
+        "minutely_15": ["precipitation", "temperature_2m", "wind_gusts_10m", "wind_speed_10m", "global_tilted_irradiance_instant", "snowfall", "wind_speed_80m", "relative_humidity_2m", "dew_point_2m", "wind_direction_10m", "wind_direction_80m", "sunshine_duration", "snowfall_height", "is_day", "shortwave_radiation_instant"],
         "timezone": "Europe/Berlin",
     }
     responses = openmeteo.weather_api(url, params = params)
@@ -49,13 +49,22 @@ def request_api_meteo():
 
     # Process minutely_15 data. The order of variables needs to be the same as requested.
     minutely_15 = response.Minutely15()
-    minutely_15_global_tilted_irradiance_instant = minutely_15.Variables(0).ValuesAsNumpy()
-    minutely_15_precipitation = minutely_15.Variables(1).ValuesAsNumpy()
-    minutely_15_snowfall = minutely_15.Variables(2).ValuesAsNumpy()
-    minutely_15_wind_gusts_10m = minutely_15.Variables(3).ValuesAsNumpy()
-    minutely_15_wind_speed_80m = minutely_15.Variables(4).ValuesAsNumpy()
-    minutely_15_temperature_2m = minutely_15.Variables(5).ValuesAsNumpy()
-
+    minutely_15_precipitation = minutely_15.Variables(0).ValuesAsNumpy()
+    minutely_15_temperature_2m = minutely_15.Variables(1).ValuesAsNumpy()
+    minutely_15_wind_gusts_10m = minutely_15.Variables(2).ValuesAsNumpy()
+    minutely_15_wind_speed_10m = minutely_15.Variables(3).ValuesAsNumpy()
+    minutely_15_global_tilted_irradiance_instant = minutely_15.Variables(4).ValuesAsNumpy()
+    minutely_15_snowfall = minutely_15.Variables(5).ValuesAsNumpy()
+    minutely_15_wind_speed_80m = minutely_15.Variables(6).ValuesAsNumpy()
+    minutely_15_relative_humidity_2m = minutely_15.Variables(7).ValuesAsNumpy()
+    minutely_15_dew_point_2m = minutely_15.Variables(8).ValuesAsNumpy()
+    minutely_15_wind_direction_10m = minutely_15.Variables(9).ValuesAsNumpy()
+    minutely_15_wind_direction_80m = minutely_15.Variables(10).ValuesAsNumpy()
+    minutely_15_sunshine_duration = minutely_15.Variables(11).ValuesAsNumpy()
+    minutely_15_snowfall_height = minutely_15.Variables(12).ValuesAsNumpy()
+    minutely_15_is_day = minutely_15.Variables(13).ValuesAsNumpy()
+    minutely_15_shortwave_radiation_instant = minutely_15.Variables(14).ValuesAsNumpy()
+    
     # Convert the API's Unix timestamps into a list of timezone-aware datetimes for the requested location
     minutely_15_data = {
         "date": pd.date_range(                                                      # Date_range function evenly distributes timestamps over the start and end time, based on the freq parameter
@@ -67,13 +76,22 @@ def request_api_meteo():
     }
 
     # Creates the weather columns for the pandas dataframe using the already defined dataframe with timestamps as seen above
-    minutely_15_data["global_tilted_irradiance_instant"] = minutely_15_global_tilted_irradiance_instant
     minutely_15_data["precipitation"] = minutely_15_precipitation
-    minutely_15_data["snowfall"] = minutely_15_snowfall
-    minutely_15_data["wind_gusts_10m"] = minutely_15_wind_gusts_10m
-    minutely_15_data["wind_speed_80m"] = minutely_15_wind_speed_80m
     minutely_15_data["temperature_2m"] = minutely_15_temperature_2m
-
+    minutely_15_data["wind_gusts_10m"] = minutely_15_wind_gusts_10m
+    minutely_15_data["wind_speed_10m"] = minutely_15_wind_speed_10m
+    minutely_15_data["global_tilted_irradiance_instant"] = minutely_15_global_tilted_irradiance_instant
+    minutely_15_data["snowfall"] = minutely_15_snowfall
+    minutely_15_data["wind_speed_80m"] = minutely_15_wind_speed_80m
+    minutely_15_data["relative_humidity_2m"] = minutely_15_relative_humidity_2m
+    minutely_15_data["dew_point_2m"] = minutely_15_dew_point_2m
+    minutely_15_data["wind_direction_10m"] = minutely_15_wind_direction_10m
+    minutely_15_data["wind_direction_80m"] = minutely_15_wind_direction_80m
+    minutely_15_data["sunshine_duration"] = minutely_15_sunshine_duration
+    minutely_15_data["snowfall_height"] = minutely_15_snowfall_height
+    minutely_15_data["is_day"] = minutely_15_is_day
+    minutely_15_data["shortwave_radiation_instant"] = minutely_15_shortwave_radiation_instant
+    
     # Creates the dataframe that now contains all the required 15 minutely data
     minutely_15_dataframe = pd.DataFrame(data = minutely_15_data)
     print("\nMinutely15 data\n", minutely_15_dataframe)

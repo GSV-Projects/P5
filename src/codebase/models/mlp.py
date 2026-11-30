@@ -11,7 +11,7 @@ from sklearn.metrics import mean_squared_error, mean_absolute_error
 from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import GridSearchCV
 from scipy.stats import loguniform
-from codebase.utils.hyperTuning import randomizedSearch_CV
+from utils.hyperTuning import randomizedSearch_CV
 from sklearn.model_selection import TimeSeriesSplit
 
 warnings.filterwarnings("ignore", category=RuntimeWarning, module="sklearn.utils.extmath")
@@ -36,7 +36,7 @@ param_dist = {
     "random_state": [43],
     "beta_1": [0.9],                                # leave adam defaults
     'max_iter': [100],
-    "verbose": [True],
+    "verbose": [False],
     "hidden_layer_sizes": [(64,), (128,), (64, 32), (128, 64)],
     "batch_size": [64, 128],
     "learning_rate_init": loguniform(5e-4, 1e-2),
@@ -56,11 +56,6 @@ def setup(dataframe, node):
     dataframe = dataframe[dataframe["gridElementId"] == node]
     active_power = dataframe['consumed_kW'] - dataframe['generated_kW']
     return dataframe, active_power
-
-# Function that creates a scatterplot, modeling active power over time, one point per entry.
-def scatter_plot(active_power, df):
-    sns.scatterplot(x='timestamp', y=active_power, data=df)
-    plt.show()
 
 # Function that performs splitting on the df, to get train/test data.
 def preprocessing(dataframe, active_power):
@@ -94,36 +89,40 @@ def model(X_train, X_test, y_train, y_test):
     #grid = gridSearch_CV(model, param_grid, X_train_s, y_train)
     grid = randomizedSearch_CV(model, param_dist, 24, X_train_s, y_train)
 
-    # Print the best hyperparameters and corresponding accuracy score
-    print("Training: Best parameters:", grid.best_params_)
-    print("Training: Best cross-validation R²:", grid.best_score_)
+    # Print the best hyperparameters and corresponding cross validation MSE score (negated)
+    print("Training: Best parameters for randomized search:", grid.best_params_)
 
     # Evaluate the model on the test set
     best_mlp = grid.best_estimator_
-    test_accuracy = best_mlp.score(X_test_s, y_test)
     
-
     # making predictions only passing the independent variables in (the set X)
     predictions = best_mlp.predict(X_test_s)
 
-    print("Parameters for the model: " + str(best_mlp.get_params()))
+    print("Final parameters for the model: " + str(best_mlp.get_params()))
+
+    best = grid.best_index_
+    train_mse = -grid.cv_results_["mean_train_mse"][best]
+    print("CV training MSE (best estimator):", train_mse)
+    train_rmse = np.sqrt(train_mse)
+    print("CV training RMSE (best estimator):", train_rmse)
+    train_r2 = grid.cv_results_["mean_train_r2"][best]
+    print("CV training R² (best estimator):", train_r2)
+    train_mae = -grid.cv_results_["mean_train_mae"][best]
+    print("CV training MAE (best estimator):", train_mae)
 
     plt.plot(best_mlp.loss_curve_)
     plt.show()
 
-    # Not relevant for regressors #print("Test: Accuracy: {:.2f}%".format(test_accuracy * 100))
-    print("Test: R²:", grid.score(X_test_s, y_test))
+    print("Held-out test R²:", best_mlp.score(X_test_s, y_test))
     print("Test: MSE:", mean_squared_error(y_test, predictions))
-    #print("Test RMSE:", np.sqrt(mean_squared_error(y_test, predictions)))
-    #print("Test MAE:", mean_absolute_error(y_test, predictions))
-
+    print("Test RMSE:", np.sqrt(mean_squared_error(y_test, predictions)))
+    print("Test MAE:", mean_absolute_error(y_test, predictions))
 
 def main():
     nodes = [26, 27, 28, 29, 32, 34, 35, 36, 37, 43, 44]
     df = read_file('src/data/PowerMeasurement2025.csv')
     dataframe, active_power = setup(df, 32)
-    #scatter_plot(active_power, dataframe)
     X_train, X_test, y_train, y_test = preprocessing(dataframe, active_power)
     model(X_train, X_test, y_train, y_test)
 
-main()
+#main()

@@ -47,7 +47,7 @@ def extract_and_clean(df, dfAPI):
         list: list of dataframes.
     '''
 
-    dfAPI = dfAPI.drop(dfAPI.columns[[0, 1]], axis=1)  # Drop column 0 and 1 from API csv as they are dublicate
+    dfAPI = dfAPI.drop(dfAPI.columns[[0, 1]], axis=1)  # Drop column 0 and 1 from API csv as they are duplicate
     
     df = df[df.iloc[:,1] != 41] # Filter out node 41
 

@@ -5,7 +5,9 @@ from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import train_test_split, TimeSeriesSplit
 from sklearn.metrics import mean_squared_error, mean_absolute_error
 from utils.dataclean import dataClean
-from utils.featureSelection import feature_select, bedremby, permutation_importanceha
+from utils.featureSelection import feature_select
+from utils.nodegrouping.group_nodes import group_nodes
+
 
 # Models til testing, kan fjernes senere når de bliver lavet individuelt
 models = {
@@ -42,7 +44,26 @@ if __name__ == "__main__":
 
     # Henter data og cleaner det
     dfs = dataClean()
+
     df = dfs[3] # Node nr 1
+
+     #X_train, X_test, y_train, y_test = train_test_split(X, Y, test_size=0.2, random_state=42)
+    X = df.iloc[:, :-1] # Features
+    Y = df.iloc[:, -1] # Target
+
+    # Test train split, kan ogsÃ¥ Ã¦ndres senere
+    training_activepower = []
+    for df in dfs:
+        X = df.iloc[:, :-1] # Features
+        Y = df.iloc[:, -1] # Target
+        y_train = train_test_split(X, Y, test_size=0.3, random_state=42, shuffle=False)[2]
+        training_activepower.append(y_train)
+
+    #print(training_activepower[0])
+    data = group_nodes(training_activepower)
+    print(data.df)
+
+    '''
     
 
     # Test train split, kan også ændres senere
@@ -90,3 +111,6 @@ if __name__ == "__main__":
 
     print("før selection: ", counter_før/5)
     print("efter selection: ", counter_efter/5)
+
+
+'''

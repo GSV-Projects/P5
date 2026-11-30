@@ -12,7 +12,8 @@ warnings.filterwarnings("ignore", category=RuntimeWarning)
 
 tscv = TimeSeriesSplit(
     n_splits=31, # svarer til en fold size på 7.13 dage worth af samples. Der er 32 folds.
-    gap=96*7
+    gap=96,
+    test_size=96
 )
 
 def randomizedSearch_CV(model, params, set_candidates, X, y):

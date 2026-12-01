@@ -47,11 +47,12 @@ def extract_and_clean(df, dfAPI):
         list: list of dataframes.
     '''
 
-    dfAPI = dfAPI.drop(dfAPI.columns[[0, 1]], axis=1)  # Drop column 0 and 1 from API csv as they are dublicate
+    dfAPI = dfAPI.drop(dfAPI.columns[[0, 1]], axis=1)  # Drop column 0 and 1 from API csv as they are duplicate
     
     df = df[df.iloc[:,1] != 41] # Filter out node 41
 
     frames =[]
+    NAindex = []
 
     # Create a new dataframe for each node
     for node in nodes:
@@ -96,6 +97,14 @@ def extract_and_clean(df, dfAPI):
 
         # Concatinates the created dataframe with the API dataframe and then concatinates active power as a column in the end
         new_df = pd.concat([X.reset_index(drop=True), dfAPI.reset_index(drop=True), pd.DataFrame({"Active_power": y}).reset_index(drop=True)],axis=1)
-        new_df = new_df.dropna() # Drops rows with NA values
+        # Find rows containing NA values in this node
+        NAindex.extend(new_df.index[new_df.isna().any(axis=1)].tolist())
+
         frames.append(new_df)
+
+# Drop rows containing NA values from EVERY node
+    for i in range(len(frames)):
+        frames[i] = frames[i].drop(index=NAindex).reset_index(drop=True)
     return frames
+
+dfs = dataClean()

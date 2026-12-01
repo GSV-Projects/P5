@@ -2,13 +2,20 @@ from .mean_pairwise_difference import mean_pairwise_diff
 from .spearman_rank_coeffecients import spearman_rank_calc
 from sklearn.cluster import AgglomerativeClustering
 from .mean_difference import mean_diff
+from sklearn.model_selection import train_test_split
 import pandas as pd
 class group_nodes:
     def __init__(self, dataset, spearman_threshold=0.7, max_distance_magnitude=35, magnitude_measure="pairwise_mean"):
         self.shownode = {
-        0: 26, 1: 27, 2: 28, 3: 29, 4: 32,
-        5: 34, 6: 36, 7: 37, 8: 43
+            0: 26, 1: 27, 2: 28, 3: 29, 4: 32,
+            5: 34, 6: 36, 7: 37, 8: 43
         }
+        self.translator = {
+            25: 0, 26: 1, 27: 2, 28: 3, 29: 4,
+            32: 5, 34: 6, 35: 7, 36: 8, 37: 9,
+            43: 10, 44: 11
+        }
+        self.dfs = dataset
         self.df = self.load_active_power(dataset)
         self.magnitude_measure = magnitude_measure
         self.sperman_threshold = spearman_threshold
@@ -16,7 +23,15 @@ class group_nodes:
 
         
     def load_active_power(self, dataset):
-        dfs = [df for i, df in enumerate(dataset) if i not in [0, 7, 11]]
+        training_activepower = []
+        for df in dataset:
+            X_g = df.iloc[:, :-1] # Features
+            Y_g = df.iloc[:, -1] # Target
+            y_train = train_test_split(X_g, Y_g, test_size=0.3, random_state=42, shuffle=False)[2]
+            training_activepower.append(y_train)
+
+
+        dfs = [df for i, df in enumerate(training_activepower) if i not in [0, 7, 11]]
 
         result_df = pd.concat(
             [df.rename(self.shownode[j]) for j, df in enumerate(dfs)],
@@ -113,7 +128,24 @@ class group_nodes:
     def return_groups(self):
         magnitude_groups = self.group_by_magnitude()
         groups = self.group_by_spearman(magnitude_groups)
+        print(groups)
 
-        return groups
+
+        dfs_g = [self.dfs[self.translator[i]] for i in groups[0]]
+        
+        grouped_df = pd.concat(
+            [df.iloc[[i]] for i in range(min(len(df) for df in dfs_g))
+            for df in dfs_g],
+            ignore_index=True
+        )
+
+        X_g = grouped_df.iloc[:, :-1] # Features
+        Y_g = grouped_df.iloc[:, -1] # Target
+            
+        # Test train split, kan også ændres senere
+        X_train, X_test, y_train, y_test = train_test_split(X_g, Y_g, test_size=0.3, random_state=42, shuffle=False)
+
+
+        return X_train, y_train
 
 

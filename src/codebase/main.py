@@ -1,94 +1,75 @@
-from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
-from sklearn.neural_network import MLPRegressor
-from sklearn.pipeline import Pipeline
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
+from src.codebase.utils.dataclean import dataClean
+from src.codebase.models.mlp import model
 from sklearn.preprocessing import StandardScaler
-from sklearn.model_selection import train_test_split, TimeSeriesSplit
-from sklearn.metrics import mean_squared_error, mean_absolute_error
-from utils.dataclean import dataClean
-from utils.featureSelection import feature_select
-from models.mlp import model
+import numpy as np
 
-# Models til testing, kan fjernes senere når de bliver lavet individuelt
-models = {
-    "RF": RandomForestRegressor(
-        n_estimators=50,
-        random_state=42,
-        n_jobs=5
-    ),
+model_runners = {"mlp": model}
 
-    "GB": GradientBoostingRegressor(
-        n_estimators=50,
-        random_state=42
-    ),
+def evaluate(trained_model, X_test, y_test):
+    prediction = trained_model.predict(X_test)
+    cv_results = trained_model.cv_results_
+    best_index = trained_model.best_index_
 
-    "NN": Pipeline([
-        ("scaler", StandardScaler()),
-        ("model", MLPRegressor(
-            hidden_layer_sizes=(32, 16),
-            max_iter=500,
-            random_state=42,
-            n_iter_no_change=10,
-            early_stopping=True
-        ))
-    ])
-}
+    print(cv_results["mean_train_mse"][best_index])
 
+    best_params = trained_model.best_params_
+    train_mse = -cv_results["mean_train_mse"][best_index]
+    train_rmse = np.sqrt(train_mse)
+    train_mae = -cv_results["mean_train_mae"][best_index]
+    train_r2 = cv_results["mean_train_r2"][best_index]
 
+    test_mse = mean_squared_error(y_test, prediction)
+    test_rmse = np.sqrt(test_mse)
+    test_mae = mean_absolute_error(y_test, prediction)
+    test_r2 = trained_model.score(X_test, y_test)
 
+    #print("Best parameters:", best_params)
+    #print("CV training MSE:", train_mse)
+    #print("CV training RMSE:", train_rmse)
+    #print("CV training MAE:", train_mae)
+    #print("CV training R2:", train_r2)
+    #print("Test: MSE:", mean_squared_error(y_test, prediction))
+    #print("Test RMSE:", np.sqrt(mean_squared_error(y_test, prediction)))
+    #print("Test MAE:", mean_absolute_error(y_test, prediction))
+    #print("Test R2:", trained_model.score(X_test, y_test))
+                                
+    return {
+        "best_params": best_params,
+        "cv_training_mse": train_mse,
+        "cv_training_rmse": train_rmse,
+        "cv_training_mae": train_mae,
+        "cv_training_r2": train_r2,
+        "test_mse": test_mse,
+        "test_rmse": test_rmse,
+        "test_mae": test_mae,
+        "test_r2": test_r2
+    }
 
-
-
-if __name__ == "__main__":
-
-
-    # Henter data og cleaner det
-    dfs = dataClean()
-    df = dfs[5] # Node (32)
-
-    print()
-    
-
-    # Test train split, kan også ændres senere
-    #X_train, X_test, y_train, y_test = train_test_split(X, Y, test_size=0.2, random_state=42)
-    tscv = TimeSeriesSplit(n_splits=5, test_size=96)
-
-    counter_før = 0
-
-    counter_efter = 0
-
+def run_pipeline(df):
     y = df["Active_power"]
     x = df.drop("Active_power", axis=1)
 
+    # Splitting the data
     X_train, X_test, y_train, y_test = train_test_split(
-        x, y, test_size=0.3, random_state=101, shuffle=False)
+            x, y, test_size=0.1, random_state=101, shuffle=False)
+
+    results = {}
+    for name, runner in model_runners.items():
+
+        if (name == "mlp"):
+            trained_model, X_test = runner(X_train, X_test, y_train, y_test)
+        else:
+            trained_model = runner(X_train, X_test, y_train, y_test)
+        results[name] = evaluate(trained_model, X_test, y_test)
+
+    return results
 
 
-    model(X_train, X_test, y_train, y_test)
-
-
-    #for train_idx, test_idx in tscv.split(df):
-
-            # Split features and target
-            #X_train = df.iloc[train_idx, :-1]
-            #y_train = df.iloc[train_idx, -1]
-
-            #X_test = df.iloc[test_idx, :-1]
-            #y_test = df.iloc[test_idx, -1]
-
-
-            #df_after_feature_select = feature_select(X, Y, 0.05)
-            #print(df_after_feature_select)
-
-            #model = models["RF"]
-            #model.fit(X_train, y_train)
-            #print("R^2: ",model.score(X_test, y_test))
-            #predictions = model.predict(X_test)
-
-
-            #y_pred = model.predict(X_test)
-            #counter_før += mean_absolute_error(y_test, y_pred)
-
-            
-
-    #print("før selection: ", counter_før/5)
-    #print("efter selection: ", counter_efter/5)
+if __name__ == "__main__":
+    # Preprocessing of the data
+    dfs = dataClean()
+    df = dfs[5] # Change this with grouping of nodes when needed. This node is currently node 32
+    results = run_pipeline(df)
+    print(results)

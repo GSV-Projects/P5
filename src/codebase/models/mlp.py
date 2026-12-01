@@ -11,7 +11,7 @@ from sklearn.metrics import mean_squared_error, mean_absolute_error
 from sklearn.preprocessing import StandardScaler
 from sklearn.model_selection import GridSearchCV
 from scipy.stats import loguniform
-from utils.hyperTuning import randomizedSearch_CV
+from src.codebase.utils.hyperTuning import randomizedSearch_CV
 from sklearn.model_selection import TimeSeriesSplit
 
 warnings.filterwarnings("ignore", category=RuntimeWarning, module="sklearn.utils.extmath")
@@ -90,10 +90,12 @@ def model(X_train, X_test, y_train, y_test):
     grid = randomizedSearch_CV(model, param_dist, 24, X_train_s, y_train)
 
     # Print the best hyperparameters and corresponding cross validation MSE score (negated)
-    print("Training: Best parameters for randomized search:", grid.best_params_)
+    #print("Training: Best parameters for randomized search:", grid.best_params_)
 
     # Evaluate the model on the test set
     best_mlp = grid.best_estimator_
+
+    return grid, X_test_s
     
     # making predictions only passing the independent variables in (the set X)
     predictions = best_mlp.predict(X_test_s)

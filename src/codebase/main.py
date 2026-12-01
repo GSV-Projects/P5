@@ -2,11 +2,11 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 from src.codebase.utils.dataclean import dataClean
 from src.codebase.models.mlp import model
-from sklearn.preprocessing import StandardScaler
 import numpy as np
 
 model_runners = {"mlp": model}
 
+# Function that predicts with the given model and evaluates performance both in CV training and testing of the model
 def evaluate(trained_model, X_test, y_test):
     prediction = trained_model.predict(X_test)
     cv_results = trained_model.cv_results_
@@ -24,16 +24,6 @@ def evaluate(trained_model, X_test, y_test):
     test_rmse = np.sqrt(test_mse)
     test_mae = mean_absolute_error(y_test, prediction)
     test_r2 = trained_model.score(X_test, y_test)
-
-    #print("Best parameters:", best_params)
-    #print("CV training MSE:", train_mse)
-    #print("CV training RMSE:", train_rmse)
-    #print("CV training MAE:", train_mae)
-    #print("CV training R2:", train_r2)
-    #print("Test: MSE:", mean_squared_error(y_test, prediction))
-    #print("Test RMSE:", np.sqrt(mean_squared_error(y_test, prediction)))
-    #print("Test MAE:", mean_absolute_error(y_test, prediction))
-    #print("Test R2:", trained_model.score(X_test, y_test))
                                 
     return {
         "best_params": best_params,
@@ -47,7 +37,11 @@ def evaluate(trained_model, X_test, y_test):
         "test_r2": test_r2
     }
 
-def run_pipeline(df):
+# Pipeline function
+def run_pipeline():
+    # Preprocessing of the data. Can also be moved outside of the run_pipeline function in the bottom of this python file.
+    dfs = dataClean()
+    df = dfs[5] # Change this with grouping of nodes when needed. This node is currently node 32
     y = df["Active_power"]
     x = df.drop("Active_power", axis=1)
 
@@ -55,21 +49,14 @@ def run_pipeline(df):
     X_train, X_test, y_train, y_test = train_test_split(
             x, y, test_size=0.1, random_state=101, shuffle=False)
 
+    # Loops through each model training and prediction and returns the evaluated results in results dict
     results = {}
     for name, runner in model_runners.items():
-
-        if (name == "mlp"):
-            trained_model, X_test = runner(X_train, X_test, y_train, y_test)
-        else:
-            trained_model = runner(X_train, X_test, y_train, y_test)
+        trained_model, X_test = runner(X_train, X_test, y_train)
         results[name] = evaluate(trained_model, X_test, y_test)
-
     return results
 
-
+# Runs everytime main is ran or when the project has an exe file and exe file is run
 if __name__ == "__main__":
-    # Preprocessing of the data
-    dfs = dataClean()
-    df = dfs[5] # Change this with grouping of nodes when needed. This node is currently node 32
-    results = run_pipeline(df)
+    results = run_pipeline()
     print(results)

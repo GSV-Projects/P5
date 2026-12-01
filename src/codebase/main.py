@@ -9,6 +9,7 @@ from utils.featureSelection import feature_select
 from utils.nodegrouping.group_nodes import group_nodes
 import pandas as pd
 
+from utils.featureSelection import sequential_selector, mutual,  permutation_selector, RFE_selector, RFECV_selector
 
 # Models til testing, kan fjernes senere når de bliver lavet individuelt
 models = {

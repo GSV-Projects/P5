@@ -1,10 +1,10 @@
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 from src.codebase.utils.dataclean import dataClean
-from src.codebase.models.mlp import model
+from src.codebase.models.mlp import mlp_runner
 import numpy as np
 
-model_runners = {"mlp": model}
+model_runners = {"mlp": mlp_runner} 
 
 # Function that predicts with the given model and evaluates performance both in CV training and testing of the model
 def evaluate(trained_model, X_test, y_test):
@@ -23,7 +23,7 @@ def evaluate(trained_model, X_test, y_test):
     test_mse = mean_squared_error(y_test, prediction)
     test_rmse = np.sqrt(test_mse)
     test_mae = mean_absolute_error(y_test, prediction)
-    test_r2 = trained_model.score(X_test, y_test)
+    #test_r2 = trained_model.r2_score(y_test, prediction)
                                 
     return {
         "best_params": best_params,
@@ -33,9 +33,11 @@ def evaluate(trained_model, X_test, y_test):
         "cv_training_r2": train_r2,
         "test_mse": test_mse,
         "test_rmse": test_rmse,
-        "test_mae": test_mae,
-        "test_r2": test_r2
+        "test_mae": test_mae
     }
+
+def out_performing_model(results_models):
+    return max(results_models[0][0])
 
 # Pipeline function
 def run_pipeline():
@@ -47,7 +49,7 @@ def run_pipeline():
 
     # Splitting the data
     X_train, X_test, y_train, y_test = train_test_split(
-            x, y, test_size=0.1, random_state=101, shuffle=False)
+            x, y, test_size=0.1, random_state=42, shuffle=False)
 
     # Loops through each model training and prediction and returns the evaluated results in results dict
     results = {}

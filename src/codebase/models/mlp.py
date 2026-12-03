@@ -11,7 +11,7 @@ param_dist = {
     "learning_rate": ['adaptive'],
     "solver": ["adam"],
     "shuffle": [False],
-    "random_state": [43],
+    "random_state": [42],
     "beta_1": [0.9],                              
     'max_iter': [100],
     "verbose": [False],
@@ -20,8 +20,8 @@ param_dist = {
     "learning_rate_init": loguniform(5e-4, 1e-2),
     "alpha": loguniform(1e-5, 1e-2),
 }
- 
-def model(X_train, X_test, y_train):
+
+def mlp_runner(X_train, X_test, y_train):
     # Hides runtime-warnings from sklearn's extmath module
     warnings.filterwarnings("ignore", category=RuntimeWarning, module="sklearn.utils.extmath")
 

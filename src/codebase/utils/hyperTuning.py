@@ -36,7 +36,7 @@ def randomizedSearch_CV(model, params, set_candidates, training_data, training_t
         n_jobs=15,
         cv=tscv,
         verbose=0,
-        random_state=43,
+        random_state=42,
         scoring = {
         "mse": "neg_mean_squared_error",
         "mae": "neg_mean_absolute_error",

@@ -92,4 +92,5 @@ if __name__ == "__main__":
 
     # For next time: write comments and finish this shit
     # Skal nok også lige undersøge færdig om vi faktisk skal benytte os af R2 værdien
+    # Husk ikke at brug R2 værdien til at compare forskellige predictions over forskellige noder. Den er relativ til magnitude for noder. Dermed giver det kun mening hvis man bruger R2 til kontekt mellem træning og testing indenfor en node
     # ses søndag

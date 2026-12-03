@@ -8,23 +8,41 @@ model_runners = {"mlp": mlp_runner}
 
 # Function that predicts with the given model and evaluates performance both in CV training and testing of the model
 def evaluate(trained_model, X_test, y_test):
-    prediction = trained_model.predict(X_test)
-    cv_results = trained_model.cv_results_
-    best_index = trained_model.best_index_
+    '''
+    Function for calling the randomized search algorithm which is provided by scikit-learn. 
+    The `RandomizedSearchCV()` function will find the optimal hyperparameters for a ML model, given a parameter distribution input.
+    The algorithm will try a fixed number of random hyperparameter combinations.
 
-    print(cv_results["mean_train_mse"][best_index])
+    Args:
+        model: scikit-learn estimator.
+        params: parameter distribution for the estimator.
+        set_candidates: The amount of combinations, `n_iter`, that the algorithm will try.
+        training_data: The training dataframe (feature columns).
+        training_targets: The training targets dataframe (active power column).
 
+    Returns:
+        estimator: the best estimator found in training fitted on the whole training dataset, `training_data` and `training_targets`.
+    '''
+
+    prediction = trained_model.predict(X_test) # Model prediction on the 10% test data
+    cv_results = trained_model.cv_results_     # Evaluation metrics from training for all the trained models, to find the best models entries use "best_index" 
+    best_index = trained_model.best_index_     # Best trained models index for CV results
+
+    # The best models hyperparameter combination and its evaluation (for training) metrics extraction inside of the CV results dictionary
     best_params = trained_model.best_params_
-    train_mse = -cv_results["mean_train_mse"][best_index]
+    train_mse = -cv_results["mean_train_mse"][best_index]  
     train_rmse = np.sqrt(train_mse)
     train_mae = -cv_results["mean_train_mae"][best_index]
     train_r2 = cv_results["mean_train_r2"][best_index]
-
+    
+    # The best models evaluation metrics on how it performed during testing phase
     test_mse = mean_squared_error(y_test, prediction)
     test_rmse = np.sqrt(test_mse)
     test_mae = mean_absolute_error(y_test, prediction)
-    #test_r2 = trained_model.r2_score(y_test, prediction)
+    test_r2 = r2_score(y_test, prediction)
+
                                 
+    # Return the results in a dictionary, which can be indexed in later using the models identifier, specified in the "model_runners" variable
     return {
         "best_params": best_params,
         "cv_training_mse": train_mse,
@@ -33,11 +51,18 @@ def evaluate(trained_model, X_test, y_test):
         "cv_training_r2": train_r2,
         "test_mse": test_mse,
         "test_rmse": test_rmse,
-        "test_mae": test_mae
+        "test_mae": test_mae,
+        "test_r2": test_r2
     }
 
 def out_performing_model(results_models):
-    return max(results_models[0][0])
+    # Pick the model with the lowest test RMSE and return its name and RMSE
+
+    # https://realpython.com/ref/builtin-functions/min/
+    # finds the minimum value of test_rmse by iterating over the dictionary (.items()) and finding the name and the value for which one is the lowest.
+    # kv[1] explains that you will look inside of the inner part of the dictionary, this is where the values of the parameters lie. kv = keyvalue
+    name, metrics = min(results_models.items(), key=lambda kv: kv[1]["test_rmse"])
+    return name, metrics["test_rmse"]
 
 # Pipeline function
 def run_pipeline():
@@ -61,4 +86,9 @@ def run_pipeline():
 # Runs everytime main is ran or when the project has an exe file and exe file is run
 if __name__ == "__main__":
     results = run_pipeline()
-    print(results)
+    best_name, best_rmse = out_performing_model(results)
+    print(f"Best model: {best_name}, test RMSE = {best_rmse:.2f}") # Just for printing purposes
+
+
+    # For next time: write comments and finish this shit
+    # ses søndag

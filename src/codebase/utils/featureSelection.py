@@ -98,7 +98,7 @@ def sequential_selector(model, X_train, x_test, y_train):
     return x_selected_train, x_selected_test
 
 
-def permutation_selector(model, x_train, x_test, y_test, threshold = 0.05):
+def permutation_selector(model, x_train, x_test, y_test, threshold = 0):
     '''
     Applies permutation importance on a model that has already been fitted. It scores the importance of each feature, by randomly shuffling the values of a feature, to observe the degradation of the models performance.
 

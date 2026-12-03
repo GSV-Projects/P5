@@ -1,62 +1,90 @@
-from sklearn.model_selection import train_test_split
-from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
-from src.codebase.utils.dataclean import dataClean
-from src.codebase.models.mlp import model
-import numpy as np
+from sklearn.ensemble import RandomForestRegressor, GradientBoostingRegressor
+from sklearn.neural_network import MLPRegressor
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.model_selection import train_test_split, TimeSeriesSplit
+from sklearn.metrics import mean_squared_error, mean_absolute_error
+from utils.dataclean import dataClean
+from utils.featureSelection import mutual, permutation_selector, RFE_selector, RFECV_selector
+from utils.nodegrouping.group_nodes import group_nodes
 
-model_runners = {"mlp": model}
 
-# Function that predicts with the given model and evaluates performance both in CV training and testing of the model
-def evaluate(trained_model, X_test, y_test):
-    prediction = trained_model.predict(X_test)
-    cv_results = trained_model.cv_results_
-    best_index = trained_model.best_index_
+# Models til testing, kan fjernes senere når de bliver lavet individuelt
+models = {
+    "RF": RandomForestRegressor(
+        n_estimators=50,
+        random_state=42,
+        n_jobs=5
+    ),
 
-    print(cv_results["mean_train_mse"][best_index])
+    "GB": GradientBoostingRegressor(
+        n_estimators=50,
+        random_state=42
+    ),
 
-    best_params = trained_model.best_params_
-    train_mse = -cv_results["mean_train_mse"][best_index]
-    train_rmse = np.sqrt(train_mse)
-    train_mae = -cv_results["mean_train_mae"][best_index]
-    train_r2 = cv_results["mean_train_r2"][best_index]
+    "NN": Pipeline([
+        ("scaler", StandardScaler()),
+        ("model", MLPRegressor(
+            hidden_layer_sizes=(32, 16),
+            max_iter=500,
+            random_state=42,
+            n_iter_no_change=10,
+            early_stopping=True
+        ))
+    ])
+}
 
-    test_mse = mean_squared_error(y_test, prediction)
-    test_rmse = np.sqrt(test_mse)
-    test_mae = mean_absolute_error(y_test, prediction)
-    test_r2 = trained_model.score(X_test, y_test)
-                                
-    return {
-        "best_params": best_params,
-        "cv_training_mse": train_mse,
-        "cv_training_rmse": train_rmse,
-        "cv_training_mae": train_mae,
-        "cv_training_r2": train_r2,
-        "test_mse": test_mse,
-        "test_rmse": test_rmse,
-        "test_mae": test_mae,
-        "test_r2": test_r2
-    }
 
-# Pipeline function
-def run_pipeline():
-    # Preprocessing of the data. Can also be moved outside of the run_pipeline function in the bottom of this python file.
-    dfs = dataClean()
-    df = dfs[5] # Change this with grouping of nodes when needed. This node is currently node 32
-    y = df["Active_power"]
-    x = df.drop("Active_power", axis=1)
 
-    # Splitting the data
-    X_train, X_test, y_train, y_test = train_test_split(
-            x, y, test_size=0.1, random_state=101, shuffle=False)
 
-    # Loops through each model training and prediction and returns the evaluated results in results dict
-    results = {}
-    for name, runner in model_runners.items():
-        trained_model, X_test = runner(X_train, X_test, y_train)
-        results[name] = evaluate(trained_model, X_test, y_test)
-    return results
 
-# Runs everytime main is ran or when the project has an exe file and exe file is run
+
 if __name__ == "__main__":
-    results = run_pipeline()
-    print(results)
+
+
+    # Henter data og cleaner det
+    dfs = dataClean()
+
+    df = dfs[3] # Node nr 28
+    df = dfs[7] # Node nr 35
+
+     #X_train, X_test, y_train, y_test = train_test_split(X, Y, test_size=0.2, random_state=42)
+    X = df.iloc[:, :-1] # Features
+    Y = df.iloc[:, -1] # Target
+
+    # Test train split, kan ogsÃ¥ Ã¦ndres senere
+    
+
+    # Test train split, kan også ændres senere
+    X_train, X_test, y_train, y_test = train_test_split(X, Y, test_size=0.1, shuffle='false')
+
+    counter_før = 0
+    counter_efter = 0
+
+    # BEGINNING OF TESTS
+    #----------------------------------------------------------------------------------------------
+    # TEST 1
+
+    model = models["RF"]
+    model.fit(X_train, y_train)
+    y_pred = model.predict(X_test)
+
+    counter_før += mean_absolute_error(y_test, y_pred)
+
+    #-------------------------------
+    # TEST 2
+
+    #feat_X_train, feat_X_test = mutual(X_train, X_test, y_train) # Default threshold 0.05
+    #feat_X_train, feat_X_test = permutation_selector(model, X_train, X_test, y_test, 0)
+    #feat_X_train, feat_X_test = RFE_selector(model, X_train, X_test, y_train)
+    #feat_X_train, feat_X_test = RFECV_selector(model, X_train, X_test, y_train)
+
+    model = models["RF"]
+    model.fit(feat_X_train, y_train)
+    y_pred = model.predict(feat_X_test)
+
+    counter_efter += mean_absolute_error(y_test, y_pred)
+    #-----------------------------------------------------------------------------------------------
+
+    print("før selection: ", counter_før)
+    print("efter selection: ", counter_efter)

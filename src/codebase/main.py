@@ -45,8 +45,9 @@ if __name__ == "__main__":
     # Henter data og cleaner det
     dfs = dataClean()
 
-    df = dfs[3] # Node nr 28
+    #df = dfs[3] # Node nr 28
     #df = dfs[7] # Node nr 35
+    df = dfs[1] # Node nr 26
 
      #X_train, X_test, y_train, y_test = train_test_split(X, Y, test_size=0.2, random_state=42)
     X = df.iloc[:, :-1] # Features
@@ -65,25 +66,25 @@ if __name__ == "__main__":
     #----------------------------------------------------------------------------------------------
     # TEST 1
 
-    model = models["RF"]
+    model = models["GB"]
     model.fit(X_train, y_train)
     y_pred = model.predict(X_test)
 
-    counter_før += mean_absolute_error(y_test, y_pred)
+    counter_før += mean_squared_error(y_test, y_pred)
 
     #-------------------------------
     # TEST 2
 
-    feat_X_train, feat_X_test = mutual(X_train, X_test, y_train) # Default threshold 0.05
-    #feat_X_train, feat_X_test = permutation_selector(model, X_train, X_test, y_test, 0)
+    #feat_X_train, feat_X_test = mutual(X_train, X_test, y_train) # Default threshold 0.05
+    feat_X_train, feat_X_test = permutation_selector(model, X_train, X_test, y_test, 0.0001)
     #feat_X_train, feat_X_test = RFE_selector(model, X_train, X_test, y_train)
     #feat_X_train, feat_X_test = RFECV_selector(model, X_train, X_test, y_train)
 
-    model = models["RF"]
+    model = models["GB"]
     model.fit(feat_X_train, y_train)
     y_pred = model.predict(feat_X_test)
 
-    counter_efter += mean_absolute_error(y_test, y_pred)
+    counter_efter += mean_squared_error(y_test, y_pred)
     #-----------------------------------------------------------------------------------------------
 
     print("før selection: ", counter_før)

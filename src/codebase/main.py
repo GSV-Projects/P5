@@ -46,7 +46,7 @@ if __name__ == "__main__":
     dfs = dataClean()
 
     df = dfs[3] # Node nr 28
-    df = dfs[7] # Node nr 35
+    #df = dfs[7] # Node nr 35
 
      #X_train, X_test, y_train, y_test = train_test_split(X, Y, test_size=0.2, random_state=42)
     X = df.iloc[:, :-1] # Features
@@ -56,7 +56,7 @@ if __name__ == "__main__":
     
 
     # Test train split, kan også ændres senere
-    X_train, X_test, y_train, y_test = train_test_split(X, Y, test_size=0.1, shuffle='false')
+    X_train, X_test, y_train, y_test = train_test_split(X, Y, test_size=0.1, shuffle=False)
 
     counter_før = 0
     counter_efter = 0
@@ -74,7 +74,7 @@ if __name__ == "__main__":
     #-------------------------------
     # TEST 2
 
-    #feat_X_train, feat_X_test = mutual(X_train, X_test, y_train) # Default threshold 0.05
+    feat_X_train, feat_X_test = mutual(X_train, X_test, y_train) # Default threshold 0.05
     #feat_X_train, feat_X_test = permutation_selector(model, X_train, X_test, y_test, 0)
     #feat_X_train, feat_X_test = RFE_selector(model, X_train, X_test, y_train)
     #feat_X_train, feat_X_test = RFECV_selector(model, X_train, X_test, y_train)

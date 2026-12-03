@@ -91,4 +91,5 @@ if __name__ == "__main__":
 
 
     # For next time: write comments and finish this shit
+    # Skal nok også lige undersøge færdig om vi faktisk skal benytte os af R2 værdien
     # ses søndag

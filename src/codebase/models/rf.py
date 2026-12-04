@@ -43,7 +43,7 @@ def random_forest(x_train, x_test, y_train):
     x_selected_train, x_selected_test = permutation_selector(RF, x_train, x_test, y_train)
 
     # Hyperparameter tuning using the param dictionary defined above
-    fitted_model = randomizedSearch_CV(RF, param_dist, 5, x_selected_train, y_train)
+    fitted_model = randomizedSearch_CV(RF, param_dist, 20, x_selected_train, y_train)
 
 
     # Return the fitted model and the testing set

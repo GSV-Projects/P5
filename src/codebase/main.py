@@ -1,10 +1,11 @@
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
-from src.codebase.utils.dataclean import dataClean
-from src.codebase.models.mlp import model
+from utils.dataclean import dataClean
+from models.mlp import model
+from models.rf import random_forest
 import numpy as np
 
-model_runners = {"mlp": model}
+model_runners = {"RF": random_forest}
 
 # Function that predicts with the given model and evaluates performance both in CV training and testing of the model
 def evaluate(trained_model, X_test, y_test):

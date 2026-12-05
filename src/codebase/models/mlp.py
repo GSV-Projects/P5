@@ -30,12 +30,13 @@ def mlp_runner(X_train, X_test, y_train):
 
     # Get a scaler, that normalizes the X-values
     scaler = StandardScaler()
+    scaler.set_output(transform="pandas")       # sets the output to being a pandas datafram instead of numpy array
     X_train_s = scaler.fit_transform(X_train)   # fit on train only
     X_test_s = scaler.transform(X_test)         # reuse train statistics
 
     # Make feature selection here
 
     #grid = gridSearch_CV(model, param_grid, X_train_s, y_train)
-    grid = randomizedSearch_CV(model, param_dist, 24, X_train_s, y_train)
+    grid = randomizedSearch_CV(model, param_dist, 1, X_train_s, y_train)
 
     return grid, X_test_s

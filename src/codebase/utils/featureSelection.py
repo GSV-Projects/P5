@@ -1,8 +1,9 @@
 import pandas as pd
 import numpy as np
 from sklearn.feature_selection import VarianceThreshold, SelectKBest, mutual_info_regression, r_regression, f_regression, SequentialFeatureSelector, RFE, RFECV
-from sklearn.model_selection import TimeSeriesSplit
+from sklearn.model_selection import TimeSeriesSplit, train_test_split
 from sklearn.inspection import permutation_importance
+
 
 
 def mutual(x_train: pd.DataFrame, x_test, y_train: pd.Series, threshold = 0.05):
@@ -98,9 +99,9 @@ def sequential_selector(model, X_train, x_test, y_train):
     return x_selected_train, x_selected_test
 
 
-def permutation_selector(model, x_train, x_test, y_test, threshold = 0.05):
+def permutation_selector(model, x_train, x_test, y_train, threshold = 0):
     '''
-    Applies permutation importance on a model that has already been fitted. It scores the importance of each feature, by randomly shuffling the values of a feature, to observe the degradation of the models performance.
+    Applies permutation importance on a model. It scores the importance of each feature, by randomly shuffling the values of a feature, to observe the degradation of the models performance.
 
     Args:
         model/estimator: The model to be executed on the feature selection method
@@ -114,33 +115,38 @@ def permutation_selector(model, x_train, x_test, y_test, threshold = 0.05):
         x_selected_train (pd.dataframe): Dataframe for training data with updated columns, relative to features that have been selected
         x_selected_test (pd.dataframe): Dataframe for test data with updated columns, relative to features that have been selected
     '''
+
+    # Split the trainning data into a fitting and validation set.
+    # 90% used to train a default* model and 10% used to calculate permutation importance
+    x_fit, x_val, y_fit, y_val = train_test_split(x_train, y_train, test_size=0.1, shuffle=False)
+
+    # Fit the model using the fitting set.
+    model.fit(x_fit, y_fit)
+
+    # Calculate permutation importance for the features on the validation set.
     r = permutation_importance(
-        model, x_test, y_test,
-        n_repeats=30,
-        random_state=0
+        model, x_val, y_val,
+        n_repeats=20
     )
 
-    for i in r.importances_mean.argsort()[::-1]:
-        print(
-            f"{x_train.columns[i]:<14} "
-            f"{r.importances_mean[i]:.3f}"
-            f" +/- {r.importances_std[i]:.3f}"
-        )
-    print("\n")
+    #for i in r.importances_mean.argsort()[::-1]:
+        #print(f"{x_train.columns[i]:<14} "f"{r.importances_mean[i]:.3f}"f" +/- {r.importances_std[i]:.3f}", "\n")
+
 
     # Keep features whose importance exceeds the threshold
     selected_indices = r.importances_mean > threshold
 
+    # Define groups of features that should always be selected together (cyclic features)
     linked_groups=(("hour_sin", "hour_cos"), ("weekday_sin", "weekday_cos"))
     # If any feature in a linked group is selected, select the whole group
-    columns = list(x_train.columns)
-    for group in linked_groups:
-        group_idx = [columns.index(c) for c in group] # Find index of the sin/cos features
+    columns = list(x_train.columns) # Get the column/feature names
+    for group in linked_groups: # Iterate through the linked groups
+        group_idx = [columns.index(c) for c in group] # Find index of the sin/cos feature
         if any(selected_indices[i] for i in group_idx): # If one of them is true/over the threshold -> set both true
             for i in group_idx:
                 selected_indices[i] = True
 
-    # Select the same columns in both DataFrames
+    # Apply the importance mask to both the trainning and testing est
     x_selected_train = x_train.iloc[:, selected_indices]
     x_selected_test = x_test.iloc[:, selected_indices]
 
@@ -148,6 +154,7 @@ def permutation_selector(model, x_train, x_test, y_test, threshold = 0.05):
     print(list(x_selected_train.columns))
     print("\n")
 
+    # Return the training and test datasets containing only selected features.
     return x_selected_train, x_selected_test
 
 

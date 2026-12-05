@@ -37,6 +37,6 @@ def mlp_runner(X_train, X_test, y_train):
     # Make feature selection here
 
     #grid = gridSearch_CV(model, param_grid, X_train_s, y_train)
-    grid = randomizedSearch_CV(model, param_dist, 1, X_train_s, y_train)
+    grid = randomizedSearch_CV(model, param_dist, 24, X_train_s, y_train)
 
     return grid, X_test_s

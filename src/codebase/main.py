@@ -76,7 +76,7 @@ def run_pipeline(list_of_dataframse):
         list_of_dataframes: list of Pandas dataframe objects, where each index contains feature values as well as the target values for that specific node.
 
     Returns:
-        dictionaty: nested Python dictionary, where the outer part of the dictionary contains the model_runners identifiers like, `mlp`, `gb` & `rf`. The inner part of the dictionary are Python dictionaries for each model containing its hyperparameters and evaluation metrics.
+        dictionary: nested Python dictionary, where the outer part of the dictionary contains the model_runners identifiers like, `mlp`, `gb` & `rf`. The inner part of the dictionary are Python dictionaries for each model containing its hyperparameters and evaluation metrics.
     '''
     
     df = list_of_dataframse[5]          # Change this with grouping of nodes when needed. This node is currently node 32

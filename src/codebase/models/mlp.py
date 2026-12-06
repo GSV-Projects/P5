@@ -3,7 +3,7 @@ import warnings
 from sklearn.neural_network._multilayer_perceptron import MLPRegressor as MLP
 from sklearn.preprocessing import StandardScaler
 from scipy.stats import loguniform
-from src.codebase.utils.hyperTuning import randomizedSearch_CV
+from utils.hyperTuning import randomizedSearch_CV
 warnings.filterwarnings("ignore", category=RuntimeWarning, module="sklearn.utils.extmath")
 
 param_dist = {
@@ -11,7 +11,7 @@ param_dist = {
     "learning_rate": ['adaptive'],
     "solver": ["adam"],
     "shuffle": [False],
-    "random_state": [43],
+    "random_state": [42],
     "beta_1": [0.9],                              
     'max_iter': [100],
     "verbose": [False],
@@ -20,8 +20,8 @@ param_dist = {
     "learning_rate_init": loguniform(5e-4, 1e-2),
     "alpha": loguniform(1e-5, 1e-2),
 }
- 
-def model(X_train, X_test, y_train):
+
+def mlp_runner(X_train, X_test, y_train):
     # Hides runtime-warnings from sklearn's extmath module
     warnings.filterwarnings("ignore", category=RuntimeWarning, module="sklearn.utils.extmath")
 
@@ -30,6 +30,7 @@ def model(X_train, X_test, y_train):
 
     # Get a scaler, that normalizes the X-values
     scaler = StandardScaler()
+    scaler.set_output(transform="pandas")       # sets the output to being a pandas datafram instead of numpy array
     X_train_s = scaler.fit_transform(X_train)   # fit on train only
     X_test_s = scaler.transform(X_test)         # reuse train statistics
 

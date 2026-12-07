@@ -3,21 +3,23 @@ import warnings
 from sklearn.neural_network._multilayer_perceptron import MLPRegressor as MLP
 from sklearn.preprocessing import StandardScaler
 from scipy.stats import loguniform
-from src.codebase.utils.hyperTuning import randomizedSearch_CV
+from src.codebase.utils.hyper_tuning import randomizedSearch_CV
 warnings.filterwarnings("ignore", category=RuntimeWarning, module="sklearn.utils.extmath")
 
 param_dist = {
-    "hidden_layer_sizes": [(64,), 
-                           (128,), 
-                           (64, 32), 
-                           (128, 64)],              ## research options
-    "solver": ["adam"],                             # yes pls (best guy around, optimizes for 2 moment vectors)
-    "alpha": loguniform(1e-4, 1e-2),                ## should be a distribution - adam default 1e-3
-    "batch_size": ["auto"],                        ## look into significance and number options 
-    "learning_rate_init": loguniform(5e-4, 1e-2),   ## should be a distribution
-    'max_iter': [100],                              ## maybe research the impact more vs less epochs make
-    "shuffle": [False],                             # yes pls (timeseries)
-    "random_state": [42],                           # yes pls (arbitrary)
+    "hidden_layer_sizes": [(8,),        # 8^1
+                           (16,),       # 8^2
+                           (32,),       # 8^3
+                           (64,),       # 8^4
+                           (128,),      # 8^5
+                           (256,),      # 8^6
+                           (512,)       # 8^7
+                           ],             
+    "alpha": loguniform(1e-5, 1e-1),                
+    "batch_size": ["auto"],                         
+    "learning_rate_init": loguniform(5e-4, 1e2),    
+    "shuffle": [False],                             
+    "random_state": [42],                           
 }
 
 def mlp_runner(X_train, X_test, y_train):

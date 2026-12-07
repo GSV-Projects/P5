@@ -1,8 +1,8 @@
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
-from src.codebase.utils.dataclean import dataClean
+from src.codebase.utils.data_clean import data_clean
 from src.codebase.models.mlp import mlp_runner
-from src.codebase.models.rf import random_forest
+from src.codebase.models.rf import rf_runner
 import numpy as np
 
 model_runners = {"mlp": mlp_runner} # Dictionary where the key is a models identifier (name) and the value is the function object for the ML model acquired through import from the ML Python file. 
@@ -27,12 +27,11 @@ def evaluate_model_performance(trained_model, X_test, y_test):
 
     # The best models hyperparameter combination and its evaluation (for training) metrics extraction inside of the CV results dictionary
     best_params = trained_model.best_params_
-    print("BEST PARAMS: ")
-    print(best_params)
     train_mse = -cv_results["mean_train_mse"][best_index]  
     train_rmse = np.sqrt(train_mse)
     train_mae = -cv_results["mean_train_mae"][best_index]
     train_r2 = cv_results["mean_train_r2"][best_index]
+    mean_fit_time = cv_results["mean_fit_time"][best_index] # measured in seconds
     
     # The best models evaluation metrics on how it performed during the testing phase
     test_mse = mean_squared_error(y_test, prediction)
@@ -50,7 +49,8 @@ def evaluate_model_performance(trained_model, X_test, y_test):
         "test_mse": test_mse,
         "test_rmse": test_rmse,
         "test_mae": test_mae,
-        "test_r2": test_r2
+        "test_r2": test_r2,
+        "mean_fit_time": mean_fit_time,
     }
 
 def out_performing_model(results):
@@ -96,7 +96,13 @@ def run_pipeline(list_of_dataframse):
     return results
 
 if __name__ == "__main__":
-    list_of_dataframes = dataClean()                                           # Preprocessing of the data
+    list_of_dataframes = data_clean()                                          # Preprocessing of the data
     performance_results = run_pipeline(list_of_dataframes)                     # Pipeline execution
     best_name, best_rmse = out_performing_model(performance_results)           # Extracting best results
-    print(f"Best model: {best_name}, test RMSE = {best_rmse:.2f}")             # Printing purposes
+
+    # For loop to iterate and print the evaluation metrics for each model
+    for model_name, params in performance_results.items():
+        print("\nEvaluation metrics and best parameters for model:", model_name)
+        print(performance_results[model_name])
+    
+    print(f"\nBest model: {best_name}, test RMSE = {best_rmse:.2f}")             # Printing purposes for finding the best model. Evaluates based on RMSE value

@@ -1,6 +1,6 @@
 from sklearn.ensemble import RandomForestRegressor
-from src.codebase.utils.feature_selection import permutation_selector
-from src.codebase.utils.hyper_tuning import randomizedSearch_CV
+from utils.feature_selection import permutation_selector
+from utils.hyper_tuning import randomizedSearch_CV
 from scipy.stats import randint
 
 def rf_runner(x_train, x_test, y_train):
@@ -23,10 +23,10 @@ def rf_runner(x_train, x_test, y_train):
 
     # Param distribution for hyperparameter tuning
     param_dist = {
-        'n_estimators': randint(100, 500), # Trees in the forest
+        'n_estimators': [300], # Trees in the forest
         'max_depth': [None, 10, 20, 30, 40, 50], # Max depth of the trees
-        'min_samples_split': randint(2, 20), # Minimum samples required to make a split
-        'min_samples_leaf': randint(1, 10), # Minimum amount of samples per leaf after a split
+        "min_samples_split": randint(2, 280), # Minimum samples required to make a split
+        'min_samples_leaf': randint(2, 280), # Minimum amount of samples per leaf after a split
         'max_features': ['sqrt', 0.3], # The number of features to consider when splitting
         'max_samples': [0.6, 0.7, 0.8, 0.9, None], # The number of samples to use for each bootstrap sample
         'criterion': ['squared_error'], # Function to measure the best split

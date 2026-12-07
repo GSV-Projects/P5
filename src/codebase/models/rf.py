@@ -1,14 +1,9 @@
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import Pipeline
 from sklearn.ensemble import RandomForestRegressor
-from utils.dataclean import dataClean
-from utils.featureSelection import permutation_selector
-from utils.hyperTuning import randomizedSearch_CV
-from scipy.stats import randint, uniform
-from sklearn.metrics import mean_squared_error
+from src.codebase.utils.feature_selection import permutation_selector
+from src.codebase.utils.hyper_tuning import randomizedSearch_CV
+from scipy.stats import randint
 
-
-def random_forest(x_train, x_test, y_train):
+def rf_runner(x_train, x_test, y_train):
     '''
     Function for running the pipeline for random forest. Feature selection -> Hyperparameter tuning
 
@@ -26,7 +21,6 @@ def random_forest(x_train, x_test, y_train):
     # Baseline model to use
     RF = RandomForestRegressor()
 
-    
     # Param distribution for hyperparameter tuning
     param_dist = {
         'n_estimators': randint(100, 500), # Trees in the forest
@@ -38,13 +32,11 @@ def random_forest(x_train, x_test, y_train):
         'criterion': ['squared_error'], # Function to measure the best split
     }
 
-
     # Feature selection
     x_selected_train, x_selected_test = permutation_selector(RF, x_train, x_test, y_train)
 
     # Hyperparameter tuning using the param dictionary defined above
     fitted_model = randomizedSearch_CV(RF, param_dist, 20, x_selected_train, y_train)
-
 
     # Return the fitted model and the testing set
     return fitted_model, x_selected_test

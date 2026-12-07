@@ -1,12 +1,11 @@
 import pandas as pd
 import numpy as np
-from datetime import date
-import holidays #Holidays library
+import holidays
 
 # Global variables
 nodes = [25,26,27,28,29,32,34,35,36,37,43,44] # Given Nodes in dataset
 
-def dataClean():
+def data_clean():
     '''
     Function to be called in main for data cleaning
     
@@ -14,14 +13,13 @@ def dataClean():
         list: list of Dataframes for all nodes, with features and active power.
     '''
     List_of_DF = [] 
-    df = readCSV("src/data/PowerMeasurement2025.csv") # Read data from GridData csv
-
-    dfAPI = readCSV("src/data/api_data.csv") # Read data from API csv
-
-    List_of_DF=extract_and_clean(df, dfAPI) # Extract and clean the features and put in datafram
+    df = read_csv("src/data/PowerMeasurement2025.csv") # Read data from GridData csv
+    dfAPI = read_csv("src/data/api_data.csv") # Read data from API csv
+    List_of_DF = extract_and_clean(df, dfAPI) # Extract and clean the features and put in datafram
+    
     return List_of_DF
 
-def readCSV(path):
+def read_csv(path):
     '''
     Function for reading path for CSV files
 
@@ -107,4 +105,4 @@ def extract_and_clean(df, dfAPI):
         frames[i] = frames[i].drop(index=NAindex).reset_index(drop=True)
     return frames
 
-dfs = dataClean()
+dfs = data_clean()

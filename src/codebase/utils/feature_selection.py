@@ -1,10 +1,7 @@
 import pandas as pd
-import numpy as np
-from sklearn.feature_selection import VarianceThreshold, SelectKBest, mutual_info_regression, r_regression, f_regression, SequentialFeatureSelector, RFE, RFECV
+from sklearn.feature_selection import mutual_info_regression, SequentialFeatureSelector, RFE, RFECV
 from sklearn.model_selection import TimeSeriesSplit, train_test_split
 from sklearn.inspection import permutation_importance
-
-
 
 def mutual(x_train: pd.DataFrame, x_test, y_train: pd.Series, threshold = 0.05):
     '''
@@ -108,7 +105,7 @@ def permutation_selector(model, x_train, x_test, y_train, threshold = 0):
         x_train (pd.dataframe): Dataframe of the training data
         x_test (pd.dataframe): Dataframe of the test data
         y_train (pd.dataframe): Dataframe consisting of target values
-        threshold (int): what threshold of difference to keep a feature
+        threshold (int): what threshold of difference to keep a feature, default 0
 
         
     Returns:
@@ -128,10 +125,6 @@ def permutation_selector(model, x_train, x_test, y_train, threshold = 0):
         model, x_val, y_val,
         n_repeats=20
     )
-
-    #for i in r.importances_mean.argsort()[::-1]:
-        #print(f"{x_train.columns[i]:<14} "f"{r.importances_mean[i]:.3f}"f" +/- {r.importances_std[i]:.3f}", "\n")
-
 
     # Keep features whose importance exceeds the threshold
     selected_indices = r.importances_mean > threshold
@@ -194,7 +187,6 @@ def RFE_selector(model, x_train, x_test, y_train):
 
     return x_selected_train, x_selected_test
 
-
 def RFECV_selector(model, x_train, x_test, y_train):
     '''
     Function for executing RFECV feature selection to a selected model
@@ -232,4 +224,3 @@ def RFECV_selector(model, x_train, x_test, y_train):
     print(selected_features.tolist())
 
     return x_selected_train, x_selected_test
-    

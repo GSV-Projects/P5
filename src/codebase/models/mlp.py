@@ -3,28 +3,21 @@ import warnings
 from sklearn.neural_network._multilayer_perceptron import MLPRegressor as MLP
 from sklearn.preprocessing import StandardScaler
 from scipy.stats import loguniform
-from utils.hyperTuning import randomizedSearch_CV
+from src.codebase.utils.hyperTuning import randomizedSearch_CV
 warnings.filterwarnings("ignore", category=RuntimeWarning, module="sklearn.utils.extmath")
 
 param_dist = {
-    # "loss":                                       # might not need to include, default is SE anw, but understand half-SE
     "hidden_layer_sizes": [(64,), 
                            (128,), 
                            (64, 32), 
                            (128, 64)],              ## research options
-    # "activation": ["relu"],                       # chosen based on theory - delete (is default)
     "solver": ["adam"],                             # yes pls (best guy around, optimizes for 2 moment vectors)
-    "alpha": loguniform(1e-5, 1e-2),                ## should be a distribution
-    "batch_size": [1, 2, 4, 8, 50, 56, 60, 64, 70],                        ## look into significance and number options 
-    # "learning_rate": ['adaptive'],                # delete (because its only for sgd) 
+    "alpha": loguniform(1e-4, 1e-2),                ## should be a distribution - adam default 1e-3
+    "batch_size": ["auto"],                        ## look into significance and number options 
     "learning_rate_init": loguniform(5e-4, 1e-2),   ## should be a distribution
     'max_iter': [100],                              ## maybe research the impact more vs less epochs make
     "shuffle": [False],                             # yes pls (timeseries)
     "random_state": [42],                           # yes pls (arbitrary)
-    # "tol":                                        # might be relevant to save time on runs
-    # "verbose": [False],                           # whatever - delete (is default)
-    # "beta_1": [0.9],                              # used when solver adam - can just be default
-    # "beta_":                                      # used when solver adam - can just be default
 }
 
 def mlp_runner(X_train, X_test, y_train):
@@ -43,6 +36,6 @@ def mlp_runner(X_train, X_test, y_train):
     # Make feature selection here
 
     #grid = gridSearch_CV(model, param_grid, X_train_s, y_train)
-    grid = randomizedSearch_CV(model, param_dist, 24, X_train_s, y_train)
+    grid = randomizedSearch_CV(model, param_dist, 12, X_train_s, y_train)
 
     return grid, X_test_s

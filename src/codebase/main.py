@@ -5,7 +5,7 @@ from src.codebase.models.mlp import mlp_runner
 from src.codebase.models.rf import random_forest
 import numpy as np
 
-model_runners = {"mlp": mlp_runner, "RF": random_forest} # Dictionary where the key is a models identifier (name) and the value is the function object for the ML model acquired through import from the ML Python file. 
+model_runners = {"mlp": mlp_runner} # Dictionary where the key is a models identifier (name) and the value is the function object for the ML model acquired through import from the ML Python file. 
                                                          # Add key value pairs to this dictionary, if more models are to be added to the pipeline
 
 def evaluate_model_performance(trained_model, X_test, y_test):
@@ -27,6 +27,8 @@ def evaluate_model_performance(trained_model, X_test, y_test):
 
     # The best models hyperparameter combination and its evaluation (for training) metrics extraction inside of the CV results dictionary
     best_params = trained_model.best_params_
+    print("BEST PARAMS: ")
+    print(best_params)
     train_mse = -cv_results["mean_train_mse"][best_index]  
     train_rmse = np.sqrt(train_mse)
     train_mae = -cv_results["mean_train_mae"][best_index]

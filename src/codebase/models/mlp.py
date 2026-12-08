@@ -2,9 +2,9 @@
 import warnings
 from sklearn.neural_network._multilayer_perceptron import MLPRegressor as MLP
 from src.codebase.utils.feature_selection import permutation_selector
-from sklearn.preprocessing import StandardScaler
+from sklearn.preprocessing import StandardScaler, RobustScaler
 from scipy.stats import loguniform
-from src.codebase.utils.hyper_tuning import randomizedSearch_CV
+from src.codebase.utils.hyper_tuning import randomized_search_CV
 warnings.filterwarnings("ignore", category=RuntimeWarning, module="sklearn.utils.extmath")
 
 param_dist = {
@@ -37,17 +37,9 @@ def mlp_runner(X_train, X_test, y_train):
     X_test_s = scaler.transform(X_test)         # reuse train statistics
 
     # Feature selection
-    x_selected_train, x_selected_test = permutation_selector(MLP, X_train_s, X_test_s, y_train)
-
-    print("scaling")
-    print(x_selected_train)
-    print(x_selected_test)
+    x_selected_train, x_selected_test = permutation_selector(model, X_train_s, X_test_s, y_train)
 
     #grid = gridSearch_CV(model, param_grid, X_train_s, y_train)
-    grid = randomizedSearch_CV(model, param_dist, 12, x_selected_train, y_train)
+    grid = randomized_search_CV(model, param_dist, 12, x_selected_train, y_train)
 
     return grid, x_selected_test
-
-# Scaling skal fixes sådan at koden virker. Snak med David og Gakki hvis der er behov for at forstå hvordan feature selection virker
-# Undersøg om scaling skal ske på target kolonnen (active power) eller om dette er lige meget. Hvis det skal med skal det self skrives om sammen med den anden scaling der sker med input features samt implementeres i koden.
-# Skriv omkring det i overleaf under kommentaren! Rigtig god dag.

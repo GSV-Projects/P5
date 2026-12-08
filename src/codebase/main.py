@@ -2,11 +2,13 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 from src.codebase.utils.data_clean import data_clean
 from src.codebase.models.mlp import mlp_runner
+from src.codebase.models.gb import gb_runner
 from src.codebase.models.rf import rf_runner
 import numpy as np
 
-model_runners = {"mlp": mlp_runner} # Dictionary where the key is a models identifier (name) and the value is the function object for the ML model acquired through import from the ML Python file. 
-                                                         # Add key value pairs to this dictionary, if more models are to be added to the pipeline
+
+# Add key value pairs to this dictionary, if more models are to be added to the pipeline
+model_runners = {"mlp": mlp_runner, "RF": random_forest, "gb": gb_runner} # Dictionary where the key is a models identifier (name) and the value is the function object for the ML model acquired through import from the ML Python file. 
 
 def evaluate_model_performance(trained_model, X_test, y_test):
     '''

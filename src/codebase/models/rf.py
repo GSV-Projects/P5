@@ -21,12 +21,15 @@ def rf_runner(x_train, x_test, y_train):
     # Baseline model to use
     RF = RandomForestRegressor()
 
+    lower_limit = int(x_train.shape[0] * 0.0025)
+    upper_limit = int(x_train.shape[0] * 0.01)
+
     # Param distribution for hyperparameter tuning
     param_dist = {
-        'n_estimators': randint(100, 500), # Trees in the forest
+        'n_estimators': [300], # Trees in the forest
         'max_depth': [None, 10, 20, 30, 40, 50], # Max depth of the trees
-        'min_samples_split': randint(2, 20), # Minimum samples required to make a split
-        'min_samples_leaf': randint(1, 10), # Minimum amount of samples per leaf after a split
+        "min_samples_split": randint(lower_limit, upper_limit), # Minimum samples required to make a split
+        'min_samples_leaf': randint(lower_limit, upper_limit), # Minimum amount of samples per leaf after a split
         'max_features': ['sqrt', 0.3], # The number of features to consider when splitting
         'max_samples': [0.6, 0.7, 0.8, 0.9, None], # The number of samples to use for each bootstrap sample
         'criterion': ['squared_error'], # Function to measure the best split

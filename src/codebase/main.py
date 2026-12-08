@@ -1,12 +1,15 @@
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
-from src.codebase.utils.data_clean import data_clean
-from src.codebase.models.mlp import mlp_runner
-from src.codebase.models.rf import rf_runner
+from utils.data_clean import data_clean
+from models.mlp import mlp_runner
+from models.gb import gb_runner
+from models.rf import rf_runner
+from models.lagged import lagged_value_model
 import numpy as np
 
-model_runners = {"mlp": mlp_runner} # Dictionary where the key is a models identifier (name) and the value is the function object for the ML model acquired through import from the ML Python file. 
-                                                         # Add key value pairs to this dictionary, if more models are to be added to the pipeline
+
+# Add key value pairs to this dictionary, if more models are to be added to the pipeline
+model_runners = {"mlp": mlp_runner, "RF": rf_runner, "gb": gb_runner, "lagged": lagged_value_model} # Dictionary where the key is a models identifier (name) and the value is the function object for the ML model acquired through import from the ML Python file.  
 
 def evaluate_model_performance(trained_model, X_test, y_test):
     '''
@@ -87,7 +90,7 @@ def run_pipeline(list_of_dataframse):
     X = df.drop("Active_power", axis=1) # Capitol X for representing a 2D matrix
 
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.1, random_state=42, shuffle=False) # Splitting the data in 90% training data and 10% test data. Shuffle has been set to false which is needed for time series data.
-
+    
     # Loops through each models training and prediction and returns the evaluated results in a nested Python dictionary
     results = {}
     for name, runner in model_runners.items():

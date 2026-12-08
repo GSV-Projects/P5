@@ -1,14 +1,9 @@
-from sklearn.model_selection import train_test_split
-from sklearn.pipeline import Pipeline
 from sklearn.ensemble import RandomForestRegressor
-from utils.dataclean import dataClean
-from utils.featureSelection import permutation_selector
-from utils.hyperTuning import randomizedSearch_CV
-from scipy.stats import randint, uniform
-from sklearn.metrics import mean_squared_error
+from utils.feature_selection import permutation_selector
+from utils.hyper_tuning import randomizedSearch_CV
+from scipy.stats import randint
 
-
-def random_forest(x_train, x_test, y_train):
+def rf_runner(x_train, x_test, y_train):
     '''
     Function for running the pipeline for random forest. Feature selection -> Hyperparameter tuning
 
@@ -26,25 +21,25 @@ def random_forest(x_train, x_test, y_train):
     # Baseline model to use
     RF = RandomForestRegressor()
 
-    
+    lower_limit = int(X_train.shape[0] * 0.0025)
+    upper_limit = int(X_train.shape[0] * 0.01)
+
     # Param distribution for hyperparameter tuning
     param_dist = {
-        'n_estimators': randint(100, 500), # Trees in the forest
+        'n_estimators': [300], # Trees in the forest
         'max_depth': [None, 10, 20, 30, 40, 50], # Max depth of the trees
-        'min_samples_split': randint(2, 20), # Minimum samples required to make a split
-        'min_samples_leaf': randint(1, 10), # Minimum amount of samples per leaf after a split
+        "min_samples_split": randint(lower_limit, upper_limit), # Minimum samples required to make a split
+        'min_samples_leaf': randint(lower_limit, upper_limit), # Minimum amount of samples per leaf after a split
         'max_features': ['sqrt', 0.3], # The number of features to consider when splitting
         'max_samples': [0.6, 0.7, 0.8, 0.9, None], # The number of samples to use for each bootstrap sample
         'criterion': ['squared_error'], # Function to measure the best split
     }
-
 
     # Feature selection
     x_selected_train, x_selected_test = permutation_selector(RF, x_train, x_test, y_train)
 
     # Hyperparameter tuning using the param dictionary defined above
     fitted_model = randomizedSearch_CV(RF, param_dist, 20, x_selected_train, y_train)
-
 
     # Return the fitted model and the testing set
     return fitted_model, x_selected_test

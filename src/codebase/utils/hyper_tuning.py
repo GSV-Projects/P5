@@ -13,7 +13,7 @@ tscv = TimeSeriesSplit(
     n_splits=8,
 )
 
-def randomizedSearch_CV(model, params, set_candidates, training_data, training_targets):
+def randomized_search_CV(model, params, set_candidates, training_data, training_targets):
     '''
     Function for calling the randomized search algorithm which is provided by scikit-learn. 
     The `RandomizedSearchCV()` function will find the optimal hyperparameters for a ML model, given a parameter distribution input.

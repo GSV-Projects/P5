@@ -1,9 +1,10 @@
 # importing modules and packages
 import warnings
 from sklearn.neural_network._multilayer_perceptron import MLPRegressor as MLP
-from sklearn.preprocessing import StandardScaler
+from src.codebase.utils.feature_selection import permutation_selector
+from sklearn.preprocessing import StandardScaler, RobustScaler
 from scipy.stats import loguniform
-from utils.hyper_tuning import randomizedSearch_CV
+from src.codebase.utils.hyper_tuning import randomized_search_CV
 warnings.filterwarnings("ignore", category=RuntimeWarning, module="sklearn.utils.extmath")
 
 param_dist = {
@@ -15,11 +16,11 @@ param_dist = {
                            (256,),      # 8^6
                            (512,)       # 8^7
                            ],             
-    "alpha": loguniform(1e-5, 1e-1),                
-    "batch_size": ["auto"],                         
-    "learning_rate_init": loguniform(5e-4, 1e2),    
-    "shuffle": [False],                             
-    "random_state": [42],                           
+    "alpha": loguniform(1e-5, 1e-1),
+    "batch_size": ["auto"],
+    "learning_rate_init": loguniform(5e-4, 1e2),
+    "shuffle": [False],
+    "random_state": [42],
 }
 
 def mlp_runner(X_train, X_test, y_train):
@@ -35,9 +36,10 @@ def mlp_runner(X_train, X_test, y_train):
     X_train_s = scaler.fit_transform(X_train)   # fit on train only
     X_test_s = scaler.transform(X_test)         # reuse train statistics
 
-    # Make feature selection here
+    # Feature selection
+    x_selected_train, x_selected_test = permutation_selector(model, X_train_s, X_test_s, y_train)
 
     #grid = gridSearch_CV(model, param_grid, X_train_s, y_train)
-    grid = randomizedSearch_CV(model, param_dist, 12, X_train_s, y_train)
+    grid = randomized_search_CV(model, param_dist, 12, x_selected_train, y_train)
 
-    return grid, X_test_s
+    return grid, x_selected_test

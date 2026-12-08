@@ -21,8 +21,8 @@ def rf_runner(x_train, x_test, y_train):
     # Baseline model to use
     RF = RandomForestRegressor()
 
-    lower_limit = int(X_train.shape[0] * 0.0025)
-    upper_limit = int(X_train.shape[0] * 0.01)
+    lower_limit = int(x_train.shape[0] * 0.0025)
+    upper_limit = int(x_train.shape[0] * 0.01)
 
     # Param distribution for hyperparameter tuning
     param_dist = {

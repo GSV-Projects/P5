@@ -3,7 +3,7 @@ import warnings
 from sklearn.neural_network._multilayer_perceptron import MLPRegressor as MLP
 from sklearn.preprocessing import StandardScaler
 from scipy.stats import loguniform
-from src.codebase.utils.hyper_tuning import randomizedSearch_CV
+from utils.hyper_tuning import randomizedSearch_CV
 warnings.filterwarnings("ignore", category=RuntimeWarning, module="sklearn.utils.extmath")
 
 param_dist = {

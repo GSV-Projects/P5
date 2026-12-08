@@ -123,7 +123,8 @@ def permutation_selector(model, x_train, x_test, y_train, threshold = 0):
     # Calculate permutation importance for the features on the validation set.
     r = permutation_importance(
         model, x_val, y_val,
-        n_repeats=20
+        n_repeats=20,
+        random_state=42
     )
 
     # Keep features whose importance exceeds the threshold
@@ -143,9 +144,9 @@ def permutation_selector(model, x_train, x_test, y_train, threshold = 0):
     x_selected_train = x_train.iloc[:, selected_indices]
     x_selected_test = x_test.iloc[:, selected_indices]
 
-    print(f"Selected {len(x_selected_train.columns)} of {len(columns)} features:")
-    print(list(x_selected_train.columns))
-    print("\n")
+    #print(f"Selected {len(x_selected_train.columns)} of {len(columns)} features:")
+    #print(list(x_selected_train.columns))
+    #print("\n")
 
     # Return the training and test datasets containing only selected features.
     return x_selected_train, x_selected_test

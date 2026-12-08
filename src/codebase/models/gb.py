@@ -2,7 +2,7 @@ import warnings
 from sklearn.ensemble import GradientBoostingRegressor as GBR
 from scipy.stats import loguniform, randint
 from utils.feature_selection import permutation_selector
-from utils.hyper_tuning import randomizedSearch_CV
+from utils.hyper_tuning import randomized_search_CV
 
 
 def gb_runner(X_train, X_test, y_train):
@@ -46,6 +46,6 @@ def gb_runner(X_train, X_test, y_train):
     x_selected_train, x_selected_test = permutation_selector(model, X_train, X_test, y_train)
 
     # Perform hyperparameter.
-    grid = randomizedSearch_CV(model, param_dist, 30, x_selected_train, y_train)
+    grid = randomized_search_CV(model, param_dist, 30, x_selected_train, y_train)
 
     return grid, x_selected_test

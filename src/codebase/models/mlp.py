@@ -1,11 +1,14 @@
 # importing modules and packages
 import warnings
 from sklearn.neural_network._multilayer_perceptron import MLPRegressor as MLP
-from src.codebase.utils.feature_selection import permutation_selector
+from utils.feature_selection import permutation_selector
 from sklearn.preprocessing import StandardScaler, RobustScaler
 from scipy.stats import loguniform
-from src.codebase.utils.hyper_tuning import randomized_search_CV
+from utils.hyper_tuning import randomized_search_CV
+from sklearn.exceptions import ConvergenceWarning
+
 warnings.filterwarnings("ignore", category=RuntimeWarning, module="sklearn.utils.extmath")
+warnings.filterwarnings("ignore", category=ConvergenceWarning)
 
 param_dist = {
     "hidden_layer_sizes": [(8,),        # 8^1
@@ -26,6 +29,7 @@ param_dist = {
 def mlp_runner(X_train, X_test, y_train):
     # Hides runtime-warnings from sklearn's extmath module
     warnings.filterwarnings("ignore", category=RuntimeWarning, module="sklearn.utils.extmath")
+    warnings.filterwarnings("ignore", category=ConvergenceWarning)
 
     # Ceates a MLP model
     model = MLP()

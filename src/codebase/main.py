@@ -8,8 +8,9 @@ from models.lagged import lagged_value_model
 import numpy as np
 
 
+
 # Add key value pairs to this dictionary, if more models are to be added to the pipeline
-model_runners = {"mlp": mlp_runner, "RF": rf_runner, "gb": gb_runner, "lagged": lagged_value_model} # Dictionary where the key is a models identifier (name) and the value is the function object for the ML model acquired through import from the ML Python file.  
+model_runners = {"MLP": mlp_runner, "RF": rf_runner, "GB": gp_runner, "Lagged": lagged_value_model} # Dictionary where the key is a models identifier (name) and the value is the function object for the ML model acquired through import from the ML Python file.  
 
 def evaluate_model_performance(trained_model, X_test, y_test):
     '''
@@ -41,7 +42,11 @@ def evaluate_model_performance(trained_model, X_test, y_test):
     test_rmse = np.sqrt(test_mse)
     test_mae = mean_absolute_error(y_test, prediction)
     test_r2 = r2_score(y_test, prediction)
-                          
+
+    # The selected features
+    selected_features = list(X_test.columns)
+
+
     # Return the results in a dictionary, which can be indexed in later, using the models identifier, specified in the global "model_runners" variable
     return {
         "best_params": best_params,
@@ -54,6 +59,7 @@ def evaluate_model_performance(trained_model, X_test, y_test):
         "test_mae": test_mae,
         "test_r2": test_r2,
         "mean_fit_time": mean_fit_time,
+        "selected_features": selected_features,
     }
 
 def out_performing_model(results):
@@ -85,7 +91,7 @@ def run_pipeline(list_of_dataframse):
         dictionary: nested Python dictionary, where the outer part of the dictionary contains the model_runners identifiers like, `mlp`, `gb` & `rf`. The inner part of the dictionary are Python dictionaries for each model containing its hyperparameters and evaluation metrics.
     '''
     
-    df = list_of_dataframse[5]          # Change this with grouping of nodes when needed. This node is currently node 32
+    df = list_of_dataframse[1]          # Change this with grouping of nodes when needed. This node is currently node 32
     y = df["Active_power"]              # lower case representing a singe column
     X = df.drop("Active_power", axis=1) # Capitol X for representing a 2D matrix
 
@@ -94,18 +100,49 @@ def run_pipeline(list_of_dataframse):
     # Loops through each models training and prediction and returns the evaluated results in a nested Python dictionary
     results = {}
     for name, runner in model_runners.items():
-        trained_model, X_test = runner(X_train, X_test, y_train)
-        results[name] = evaluate_model_performance(trained_model, X_test, y_test)
+        trained_model, x_selected_test = runner(X_train, X_test, y_train)
+        results[name] = evaluate_model_performance(trained_model, x_selected_test, y_test)
     return results
 
 if __name__ == "__main__":
-    list_of_dataframes = data_clean()                                          # Preprocessing of the data
-    performance_results = run_pipeline(list_of_dataframes)                     # Pipeline execution
-    best_name, best_rmse = out_performing_model(performance_results)           # Extracting best results
+    list_of_dataframes = data_clean()
+    performance_results = run_pipeline(list_of_dataframes)
+    best_name, best_rmse = out_performing_model(performance_results)
 
-    # For loop to iterate and print the evaluation metrics for each model
-    for model_name, params in performance_results.items():
-        print("\nEvaluation metrics and best parameters for model:", model_name)
-        print(performance_results[model_name])
-    
-    print(f"\nBest model: {best_name}, test RMSE = {best_rmse:.2f}")             # Printing purposes for finding the best model. Evaluates based on RMSE value
+    # Print evaluation results for each model
+    for model_name, metrics in performance_results.items():
+        print("\n" + "=" * 60)
+        print(f"Evaluation results for model: {model_name}")
+        print("=" * 60)
+
+        # Best hyperparameters
+        print("\nBest hyperparameters:")
+        for param, value in metrics["best_params"].items():
+            print(f"  {param}: {value}")
+
+        # Selected features
+        print("\nSelected features:")
+        print(f"Selected features: {metrics['selected_features']}")
+
+        # Training metrics (cross-validation)
+        print("\nTraining performance (Cross-validation):")
+        print(f"  MSE:       {metrics['cv_training_mse']:.4f}")
+        print(f"  RMSE:      {metrics['cv_training_rmse']:.4f}")
+        print(f"  MAE:       {metrics['cv_training_mae']:.4f}")
+        print(f"  R²:        {metrics['cv_training_r2']:.4f}")
+
+        # Testing metrics
+        print("\nTesting performance:")
+        print(f"  MSE:       {metrics['test_mse']:.4f}")
+        print(f"  RMSE:      {metrics['test_rmse']:.4f}")
+        print(f"  MAE:       {metrics['test_mae']:.4f}")
+        print(f"  R²:        {metrics['test_r2']:.4f}")
+
+        # Training time
+        print(f"\nMean fit time: {metrics['mean_fit_time']:.4f} seconds")
+
+    # Best performing model
+    print("\n" + "=" * 60)
+    print(f"Best model: {best_name}")
+    print(f"Test RMSE:  {best_rmse:.4f}")
+    print("=" * 60)

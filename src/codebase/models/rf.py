@@ -1,6 +1,6 @@
 from sklearn.ensemble import RandomForestRegressor
-from src.codebase.utils.feature_selection import permutation_selector
-from src.codebase.utils.hyper_tuning import randomized_search_CV
+from utils.feature_selection import permutation_selector
+from utils.hyper_tuning import randomized_search_CV
 from scipy.stats import randint
 
 def rf_runner(x_train, x_test, y_train):
@@ -33,6 +33,7 @@ def rf_runner(x_train, x_test, y_train):
         'max_features': ['sqrt', 0.3], # The number of features to consider when splitting
         'max_samples': [0.6, 0.7, 0.8, 0.9, None], # The number of samples to use for each bootstrap sample
         'criterion': ['squared_error'], # Function to measure the best split
+        "random_state": [42],
     }
 
     # Feature selection

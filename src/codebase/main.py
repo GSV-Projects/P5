@@ -7,7 +7,8 @@ from models.rf import rf_runner
 from models.lagged import lagged_value_model
 import numpy as np
 
-
+import matplotlib.pyplot as plt
+import pandas as pd
 
 # Add key value pairs to this dictionary, if more models are to be added to the pipeline
 model_runners = {"MLP": mlp_runner, "RF": rf_runner, "GB": gb_runner, "Lagged": lagged_value_model} # Dictionary where the key is a models identifier (name) and the value is the function object for the ML model acquired through import from the ML Python file.  
@@ -60,6 +61,7 @@ def evaluate_model_performance(trained_model, X_test, y_test):
         "test_r2": test_r2,
         "mean_fit_time": mean_fit_time,
         "selected_features": selected_features,
+        "prediction": prediction,
     }
 
 def out_performing_model(results):
@@ -91,7 +93,7 @@ def run_pipeline(list_of_dataframse):
         dictionary: nested Python dictionary, where the outer part of the dictionary contains the model_runners identifiers like, `mlp`, `gb` & `rf`. The inner part of the dictionary are Python dictionaries for each model containing its hyperparameters and evaluation metrics.
     '''
     
-    df = list_of_dataframse[0]          # Change this with grouping of nodes when needed. This node is currently node 32
+    df = list_of_dataframse[9]          # Change this with grouping of nodes when needed. This node is currently node 32
     y = df["Active_power"]              # lower case representing a singe column
     X = df.drop("Active_power", axis=1) # Capitol X for representing a 2D matrix
 
@@ -102,11 +104,39 @@ def run_pipeline(list_of_dataframse):
     for name, runner in model_runners.items():
         trained_model, x_selected_test = runner(X_train, X_test, y_train)
         results[name] = evaluate_model_performance(trained_model, x_selected_test, y_test)
-    return results
+    return results, y_test
+
+
+def plot_predictions(results, y_test, start=0, end=672):
+    plt.figure(figsize=(14, 6))
+
+    # Actual values
+    plt.plot(y_test.values, label="Actual", color="black", linewidth=2)
+
+    # Predictions from each model
+    for name, metrics in results.items():
+        prediction = metrics["prediction"]
+
+        # Some models (e.g. Lagged) may return fewer rows, so they start later
+        first_sample = len(y_test) - len(prediction)
+        x = range(first_sample, len(y_test))
+
+        plt.plot(x, prediction, label=name, alpha=0.8)
+
+    # Only show the chosen part of the test set
+    plt.xlim(start, end)
+
+    plt.xlabel("Sample number in test set")
+    plt.ylabel("Active power")
+    plt.title("Actual vs. predicted active power")
+    plt.legend()
+    plt.grid(True, alpha=0.3)
+    plt.show()
+
 
 if __name__ == "__main__":
     list_of_dataframes = data_clean()
-    performance_results = run_pipeline(list_of_dataframes)
+    performance_results, y_test = run_pipeline(list_of_dataframes)
     best_name, best_rmse = out_performing_model(performance_results)
 
     # Print evaluation results for each model
@@ -146,3 +176,6 @@ if __name__ == "__main__":
     print(f"Best model: {best_name}")
     print(f"Test RMSE:  {best_rmse:.4f}")
     print("=" * 60)
+
+    plot_predictions(performance_results, y_test, start=2050, end=2250)   
+

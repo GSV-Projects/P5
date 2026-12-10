@@ -1,8 +1,8 @@
 import warnings
 from sklearn.ensemble import GradientBoostingRegressor as GBR
 from scipy.stats import loguniform, randint
-from utils.feature_selection import permutation_selector
-from utils.hyper_tuning import randomized_search_CV
+from src.codebase.utils.feature_selection import permutation_selector
+from src.codebase.utils.hyper_tuning import randomized_search_CV
 
 
 def gb_runner(X_train, X_test, y_train):

@@ -1,13 +1,11 @@
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
-from utils.data_clean import data_clean
-from models.mlp import mlp_runner
-from models.gb import gb_runner
-from models.rf import rf_runner
-from models.lagged import lagged_value_model
+from src.codebase.utils.data_clean import data_clean
+from src.codebase.models.mlp import mlp_runner
+from src.codebase.models.gb import gb_runner
+from src.codebase.models.rf import rf_runner
+from src.codebase.models.lagged import lagged_value_model
 import numpy as np
-
-
 
 # Add key value pairs to this dictionary, if more models are to be added to the pipeline
 model_runners = {"MLP": mlp_runner, "RF": rf_runner, "GB": gb_runner, "Lagged": lagged_value_model} # Dictionary where the key is a models identifier (name) and the value is the function object for the ML model acquired through import from the ML Python file.  

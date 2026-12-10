@@ -1,10 +1,10 @@
 # importing modules and packages
 import warnings
 from sklearn.neural_network._multilayer_perceptron import MLPRegressor as MLP
-from utils.feature_selection import permutation_selector
-from sklearn.preprocessing import StandardScaler, RobustScaler
+from src.codebase.utils.feature_selection import permutation_selector
+from sklearn.preprocessing import StandardScaler
 from scipy.stats import loguniform
-from utils.hyper_tuning import randomized_search_CV
+from src.codebase.utils.hyper_tuning import randomized_search_CV
 from sklearn.exceptions import ConvergenceWarning
 
 warnings.filterwarnings("ignore", category=RuntimeWarning, module="sklearn.utils.extmath")
@@ -30,6 +30,8 @@ def mlp_runner(X_train, X_test, y_train):
     # Hides runtime-warnings from sklearn's extmath module
     warnings.filterwarnings("ignore", category=RuntimeWarning, module="sklearn.utils.extmath")
     warnings.filterwarnings("ignore", category=ConvergenceWarning)
+
+    # MAKE A PIPELINE IN MLP HERE
 
     # Ceates a MLP model
     model = MLP()

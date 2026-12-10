@@ -1,6 +1,6 @@
 from sklearn.ensemble import RandomForestRegressor
-from utils.feature_selection import permutation_selector
-from utils.hyper_tuning import randomized_search_CV
+from src.codebase.utils.feature_selection import permutation_selector
+from src.codebase.utils.hyper_tuning import randomized_search_CV
 from scipy.stats import randint
 
 def rf_runner(x_train, x_test, y_train):

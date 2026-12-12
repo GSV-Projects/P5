@@ -19,7 +19,7 @@ def rf_runner(x_train, x_test, y_train):
     '''
 
     # Baseline model to use
-    RF = RandomForestRegressor()
+    RF = RandomForestRegressor(random_state=42)
 
     lower_limit = int(x_train.shape[0] * 0.0025)
     upper_limit = int(x_train.shape[0] * 0.01)

@@ -1,3 +1,5 @@
+import numpy as np
+import matplotlib.pyplot as plt
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 from src.codebase.utils.data_clean import data_clean
@@ -5,11 +7,10 @@ from src.codebase.models.mlp import mlp_runner
 from src.codebase.models.gb import gb_runner
 from src.codebase.models.rf import rf_runner
 from src.codebase.models.lagged import lagged_value_model
-import numpy as np
 
 # Add key value pairs to this dictionary, if more models are to be added to the pipeline
-model_runners = {"MLP": mlp_runner, "RF": rf_runner, "GB": gb_runner, "Lagged": lagged_value_model} # Dictionary where the key is a models identifier (name) and the value is the function object for the ML model acquired through import from the ML Python file.  
-
+model_runners = {"MLP": mlp_runner} # Dictionary where the key is a models identifier (name) and the value is the function object for the ML model acquired through import from the ML Python file.  
+# , "RF": rf_runner, "GB": gb_runner, "Lagged": lagged_value_model
 def evaluate_model_performance(trained_model, X_test, y_test):
     '''
     Function to be used for gathering training and testing results, inside of a Python dictionary, which later can be used for model evaluation.
@@ -44,7 +45,6 @@ def evaluate_model_performance(trained_model, X_test, y_test):
     # The selected features
     selected_features = list(X_test.columns)
 
-
     # Return the results in a dictionary, which can be indexed in later, using the models identifier, specified in the global "model_runners" variable
     return {
         "best_params": best_params,
@@ -58,6 +58,8 @@ def evaluate_model_performance(trained_model, X_test, y_test):
         "test_r2": test_r2,
         "mean_fit_time": mean_fit_time,
         "selected_features": selected_features,
+        "cv_results": cv_results,
+        "best_index": best_index,
     }
 
 def out_performing_model(results):
@@ -89,9 +91,9 @@ def run_pipeline(list_of_dataframse):
         dictionary: nested Python dictionary, where the outer part of the dictionary contains the model_runners identifiers like, `mlp`, `gb` & `rf`. The inner part of the dictionary are Python dictionaries for each model containing its hyperparameters and evaluation metrics.
     '''
     
-    df = list_of_dataframse[0]          # Change this with grouping of nodes when needed. This node is currently node 32
-    y = df["Active_power"]              # lower case representing a singe column
-    X = df.drop("Active_power", axis=1) # Capitol X for representing a 2D matrix
+    df = list_of_dataframse[0]                  # Change this with grouping of nodes when needed. This node is currently node 32
+    y = df["Active_power"]                      # lower case representing a singe column
+    X = df.drop("Active_power", axis=1)         # Capitol X for representing a 2D matrix
 
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.1, random_state=42, shuffle=False) # Splitting the data in 90% training data and 10% test data. Shuffle has been set to false which is needed for time series data.
     
@@ -102,11 +104,42 @@ def run_pipeline(list_of_dataframse):
         results[name] = evaluate_model_performance(trained_model, x_selected_test, y_test)
     return results
 
-if __name__ == "__main__":
-    list_of_dataframes = data_clean()
-    performance_results = run_pipeline(list_of_dataframes)
-    best_name, best_rmse = out_performing_model(performance_results)
+def plot_performance(performance_dict, best_name):
+    ''' 
+    graph plot of performance on training data vs validation data to determine how it's fitted 
+    '''
 
+    cv_results = performance_dict[best_name]["cv_results"]
+    best_index = performance_dict[best_name]["best_index"]
+
+    trainer_mse = [
+    -cv_results[f"split{i}_train_mse"][best_index]
+    for i in range(8)
+    ]
+
+    validation_mse = [
+        -cv_results[f"split{i}_test_mse"][best_index]
+        for i in range(8)
+    ]
+
+    folds = range(1, 9)
+
+    plt.figure(figsize=(10, 6))
+
+    plt.plot(folds, trainer_mse, marker="o", label="Training MSE")
+    plt.plot(folds, validation_mse, marker="o", label="Validation MSE")
+
+    plt.xlabel("TimeSeriesSplit Fold")
+    plt.ylabel("MSE")
+    plt.title("Training vs Validation MSE")
+    plt.xticks(folds)
+    plt.legend(title="Model Performance", loc="best")
+
+    plt.show()
+
+    return 0
+
+def print_performance(performance_results):
     # Print evaluation results for each model
     for model_name, metrics in performance_results.items():
         print("\n" + "=" * 60)
@@ -138,6 +171,13 @@ if __name__ == "__main__":
 
         # Training time
         print(f"\nMean fit time: {metrics['mean_fit_time']:.4f} seconds")
+
+if __name__ == "__main__":
+    list_of_dataframes = data_clean()
+    performance_results = run_pipeline(list_of_dataframes)
+    best_name, best_rmse = out_performing_model(performance_results)
+    plot_performance(performance_results, best_name)
+    print_performance(performance_results)
 
     # Best performing model
     print("\n" + "=" * 60)

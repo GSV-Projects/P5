@@ -24,7 +24,7 @@ def gb_runner(X_train, X_test, y_train):
     warnings.filterwarnings("ignore", category=RuntimeWarning, module="sklearn.utils.extmath")
 
     # Creates a Gradient Boosting Regressor model
-    model = GBR()
+    model = GBR(random_state=42)
 
     # Initialize limit values for min_samples_split and min_samples_leaf hyperparameters, based on the size of the training dataset
     lower_limit = int(X_train.shape[0] * 0.0025)

@@ -34,7 +34,7 @@ def mlp_runner(X_train, X_test, y_train):
     # MAKE A PIPELINE IN MLP HERE
 
     # Ceates a MLP model
-    model = MLP()
+    model = MLP(random_state=42)
 
     # Get a scaler, that normalizes the X-values
     scaler = StandardScaler()

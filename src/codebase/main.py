@@ -11,6 +11,33 @@ from src.codebase.models.lagged import lagged_value_model
 # Add key value pairs to this dictionary, if more models are to be added to the pipeline
 model_runners = {"MLP": mlp_runner} # Dictionary where the key is a models identifier (name) and the value is the function object for the ML model acquired through import from the ML Python file.  
 # , "RF": rf_runner, "GB": gb_runner, "Lagged": lagged_value_model
+
+def run_pipeline(list_of_dataframse):  
+    '''
+    The primary function of handling our pipeline for training and testing the machine learning models. 
+    This function is responsible for calling the different machine learning model functions with `runner()`, that handle feature selection, best hyperparameter extraction and training of the respective model.
+    Once this function retrieves the estimator with the best hyperparameters and test set containing the most important features, it will utilize another helper function, `evaluate_model_performance()`, which as the name states, handles the evaluation metrics of the models performance.
+
+    Args:
+        list_of_dataframes: list of Pandas dataframe objects, where each index contains feature values as well as the target values for that specific node.
+
+    Returns:
+        dictionary: nested Python dictionary, where the outer part of the dictionary contains the model_runners identifiers like, `mlp`, `gb` & `rf`. The inner part of the dictionary are Python dictionaries for each model containing its hyperparameters and evaluation metrics.
+    '''
+    
+    df = list_of_dataframse[0]                  # Change this with grouping of nodes when needed. This node is currently node 32
+    y = df["Active_power"]                      # lower case representing a singe column
+    X = df.drop("Active_power", axis=1)         # Capitol X for representing a 2D matrix
+
+    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.1, random_state=42, shuffle=False) # Splitting the data in 90% training data and 10% test data. Shuffle has been set to false which is needed for time series data.
+    
+    # Loops through each models training and prediction and returns the evaluated results in a nested Python dictionary
+    results = {}
+    for name, runner in model_runners.items():
+        trained_model, x_selected_test = runner(X_train, X_test, y_train)
+        results[name] = evaluate_model_performance(trained_model, x_selected_test, y_test)
+    return results
+
 def evaluate_model_performance(trained_model, X_test, y_test):
     '''
     Function to be used for gathering training and testing results, inside of a Python dictionary, which later can be used for model evaluation.
@@ -62,86 +89,70 @@ def evaluate_model_performance(trained_model, X_test, y_test):
         "best_index": best_index,
     }
 
-def out_performing_model(results):
+def best_performing_model(performance_dict):
     '''
     Function which will locate the model with the most accurate predictions based on the root mean squared value found in the testing phase.
 
     Args:
-        results: nested Python dictionary, where the outer part of the dictionary contains the model_runners identifiers like, `mlp`, `gb` & `rf`. The inner part of the dictionary are Python dictionaries for each model containing its hyperparameters and evaluation metrics.
+        performance_dict: nested Python dictionary, where the outer part of the dictionary contains the model_runners identifiers like, `mlp`, `gb` & `rf`. The inner part of the dictionary are Python dictionaries for each model containing its hyperparameters and evaluation metrics.
 
     Returns:
         tuple: with the best performing models identifier (name) and its associated root mean squared value on the test set (test_rmse).
     '''
 
-    name, metrics = min(results.items(), key=lambda kv: kv[1]["test_rmse"])  # Find the minimum value for test_rmse by iterating over the dictionary (.items()) and with that also locating the name of which model holds that value.
+    name, metrics = min(performance_dict.items(), key=lambda kv: kv[1]["test_rmse"])  # Find the minimum value for test_rmse by iterating over the dictionary (.items()) and with that also locating the name of which model holds that value.
                                                                              # kv[1] defines that you will look inside of the inner part of the dictionary, this is where the values of the parameters lie. kv stands for keyvalue.
                                                                              # for reference: https://realpython.com/ref/builtin-functions/min/
     return name, metrics["test_rmse"]
 
-def run_pipeline(list_of_dataframse):  
-    '''
-    The primary function of handling our pipeline for training and testing the machine learning models. 
-    This function is responsible for calling the different machine learning model functions with `runner()`, that handle feature selection, best hyperparameter extraction and training of the respective model.
-    Once this function retrieves the estimator with the best hyperparameters and test set containing the most important features, it will utilize another helper function, `evaluate_model_performance()`, which as the name states, handles the evaluation metrics of the models performance.
-
-    Args:
-        list_of_dataframes: list of Pandas dataframe objects, where each index contains feature values as well as the target values for that specific node.
-
-    Returns:
-        dictionary: nested Python dictionary, where the outer part of the dictionary contains the model_runners identifiers like, `mlp`, `gb` & `rf`. The inner part of the dictionary are Python dictionaries for each model containing its hyperparameters and evaluation metrics.
-    '''
-    
-    df = list_of_dataframse[0]                  # Change this with grouping of nodes when needed. This node is currently node 32
-    y = df["Active_power"]                      # lower case representing a singe column
-    X = df.drop("Active_power", axis=1)         # Capitol X for representing a 2D matrix
-
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.1, random_state=42, shuffle=False) # Splitting the data in 90% training data and 10% test data. Shuffle has been set to false which is needed for time series data.
-    
-    # Loops through each models training and prediction and returns the evaluated results in a nested Python dictionary
-    results = {}
-    for name, runner in model_runners.items():
-        trained_model, x_selected_test = runner(X_train, X_test, y_train)
-        results[name] = evaluate_model_performance(trained_model, x_selected_test, y_test)
-    return results
-
-def plot_performance(performance_dict, best_name):
+def visualize_performance(performance_dict, best_name):
     ''' 
-    graph plot of performance on training data vs validation data to determine how it's fitted 
+    Function will plot a performance graph on training data vs validation data to determine how the outperforming ML model is fitted.
+    
+    Args:
+        performance_dict: nested Python dictionary, where the outer part of the dictionary contains the model_runners identifiers like, `mlp`, `gb` & `rf`. The inner part of the dictionary are Python dictionaries for each model containing its hyperparameters and evaluation metrics.
+        best_name: the key of the best performing model from the performance dictionary.
     '''
 
-    cv_results = performance_dict[best_name]["cv_results"]
-    best_index = performance_dict[best_name]["best_index"]
+    cv_results = performance_dict[best_name]["cv_results"] # Extracting the original CV results found from cross-validation
+    best_index = performance_dict[best_name]["best_index"] # Extracting the best_index, for the best model with its cominbation of hyperparameters, from cross-validation
 
-    trainer_mse = [
+    # Iterates the CV results dictionary and gathers points for each value for the training MSE value found in each split. Used for plottig purposes.
+    train_mse = [
     -cv_results[f"split{i}_train_mse"][best_index]
     for i in range(8)
     ]
 
+    # Iterates the CV results dictionary and gathers points for each value for the testing/validation MSE value found in each split. Used for plottig purposes.
     validation_mse = [
         -cv_results[f"split{i}_test_mse"][best_index]
         for i in range(8)
     ]
 
+    # x-axis values
     folds = range(1, 9)
 
+    # Pyplot plotting
     plt.figure(figsize=(10, 6))
-
-    plt.plot(folds, trainer_mse, marker="o", label="Training MSE")
+    plt.plot(folds, train_mse, marker="o", label="Training MSE")
     plt.plot(folds, validation_mse, marker="o", label="Validation MSE")
-
     plt.xlabel("TimeSeriesSplit Fold")
     plt.ylabel("MSE")
     plt.title("Training vs Validation MSE")
     plt.xticks(folds)
     plt.legend(title="Model Performance", loc="best")
-
     plt.show()
 
-    return 0
+def performance_print_all_models(performance_dict):
+    ''' 
+    Function with purpose of printing evaluation metrics for all models.
+    
+    Args:
+        performance_dict: nested Python dictionary, where the outer part of the dictionary contains the model_runners identifiers like, `mlp`, `gb` & `rf`. The inner part of the dictionary are Python dictionaries for each model containing its hyperparameters and evaluation metrics.
+    '''
 
-def print_performance(performance_results):
     # Print evaluation results for each model
-    for model_name, metrics in performance_results.items():
+    for model_name, metrics in performance_dict.items():
         print("\n" + "=" * 60)
         print(f"Evaluation results for model: {model_name}")
         print("=" * 60)
@@ -171,15 +182,15 @@ def print_performance(performance_results):
 
         # Training time
         print(f"\nMean fit time: {metrics['mean_fit_time']:.4f} seconds")
-
+    
 if __name__ == "__main__":
-    list_of_dataframes = data_clean()
-    performance_results = run_pipeline(list_of_dataframes)
-    best_name, best_rmse = out_performing_model(performance_results)
-    plot_performance(performance_results, best_name)
-    print_performance(performance_results)
+    list_of_dataframes = data_clean()                                       # Cleans the data
+    performance_results = run_pipeline(list_of_dataframes)                  # Runs the pipeline
+    best_name, best_rmse = best_performing_model(performance_results)       # Locates the best performing ML model
+    visualize_performance(performance_results, best_name)                   # Visualize performance of best ML model with Pyplot (used to determine fitting)
+    performance_print_all_models(performance_results)                       # Prints performance evaluation metrics of all models
 
-    # Best performing model
+    # Best performing model (to give to GridData)
     print("\n" + "=" * 60)
     print(f"Best model: {best_name}")
     print(f"Test RMSE:  {best_rmse:.4f}")

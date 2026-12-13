@@ -124,7 +124,8 @@ def permutation_selector(model, x_train, x_test, y_train, threshold = 0):
     r = permutation_importance(
         model, x_val, y_val,
         n_repeats=20,
-        random_state=42
+        random_state=42,
+        scoring="neg_mean_squared_error"
     )
 
     # Keep features whose importance exceeds the threshold

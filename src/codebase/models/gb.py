@@ -4,7 +4,7 @@ from scipy.stats import loguniform, randint
 from src.codebase.utils.feature_selection import permutation_selector
 from src.codebase.utils.hyper_tuning import randomized_search_CV
 
-def gb_runner(X_train, X_test, y_train):
+def gb_runner(model, X_train, y_train):
     '''
     Function for running the pipeline for random forest. Feature selection -> Hyperparameter tuning
 
@@ -23,7 +23,7 @@ def gb_runner(X_train, X_test, y_train):
     warnings.filterwarnings("ignore", category=RuntimeWarning, module="sklearn.utils.extmath")
 
     # Creates a Gradient Boosting Regressor model
-    model = GBR(random_state=42)
+    #model = GBR(random_state=42)
 
     # Initialize limit values for min_samples_split and min_samples_leaf hyperparameters, based on the size of the training dataset
     lower_limit = int(X_train.shape[0] * 0.0025)
@@ -41,9 +41,9 @@ def gb_runner(X_train, X_test, y_train):
         "random_state": [42]
     }
 
-    x_selected_train, x_selected_test = permutation_selector(model, X_train, X_test, y_train)
+    #x_selected_train, x_selected_test = permutation_selector(model, X_train, X_test, y_train)
 
     # Perform hyperparameter.
-    grid = randomized_search_CV(model, param_dist, 30, x_selected_train, y_train)
+    grid = randomized_search_CV(model, param_dist, 30, X_train, y_train)
 
-    return grid, x_selected_test
+    return grid

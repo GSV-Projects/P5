@@ -4,12 +4,17 @@ from sklearn.model_selection import train_test_split
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 from src.codebase.utils.data_clean import data_clean
 from src.codebase.models.mlp import mlp_runner
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.ensemble import GradientBoostingRegressor
+from sklearn.preprocessing import StandardScaler
+from sklearn.neural_network._multilayer_perceptron import MLPRegressor as MLP
+from src.codebase.utils.feature_selection import permutation_selector
 from src.codebase.models.gb import gb_runner
 from src.codebase.models.rf import rf_runner
 from src.codebase.models.lagged import lagged_value_runner
-
+from src.codebase.utils.nodegrouping.group_nodes import group_nodes
 # Add key value pairs to this dictionary, if more models are to be added to the pipeline
-model_runners = {"MLP": mlp_runner, "RF": rf_runner, "GB": gb_runner, "Lagged": lagged_value_runner} # Dictionary where the key is a models identifier (name) and the value is the function object for the ML model acquired through import from the ML Python file.  
+model_runners = {"RF": rf_runner} # Dictionary where the key is a models identifier (name) and the value is the function object for the ML model acquired through import from the ML Python file.  
 
 def run_pipeline(list_of_dataframse):  
     '''
@@ -23,19 +28,66 @@ def run_pipeline(list_of_dataframse):
     Returns:
         dictionary: nested Python dictionary, where the outer part of the dictionary contains the model_runners identifiers like, `mlp`, `gb` & `rf`. The inner part of the dictionary are Python dictionaries for each model containing its hyperparameters and evaluation metrics.
     '''
-    
-    df = list_of_dataframse[1]                  # Change this with grouping of nodes when needed. This node is currently node 25
-    y = df["Active_power"]                      # lower case representing a singe column
-    X = df.drop("Active_power", axis=1)         # Capitol X for representing a 2D matrix
+    translator = {
+    25: 0, 26: 1, 27: 2, 28: 3, 29: 4,
+    32: 5, 34: 6, 35: 7, 36: 8, 37: 9,
+    43: 10, 44: 11
+    }
 
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.1, random_state=42, shuffle=False) # Splitting the data in 90% training data and 10% test data. Shuffle has been set to false which is needed for time series data.
+    grouper = group_nodes(
+                dataset=list_of_dataframes,
+                magnitude_measure="pairwise_mean",
+                spearman_threshold=0.7,
+                max_distance_magnitude=25
+                )
+
+    groups = grouper.return_groups()
+
+    for keys, values in groups.items():
+        if len(values) == 1:
+            continue
+        print("Beginning training on group: ", groups[keys])
+        X_train_g, y_train_g, X_test_g = grouper.return_training_data(groups=groups, iteration=keys) # Get combined training data
+        print("Grouping done... begin feature select")
+
+        model = MLP(random_state=42)                                                                    # Instantiate model
+        # Get a scaler, that normalizes the X-values
+        scaler = StandardScaler()
+        scaler.set_output(transform="pandas")       # sets the output to being a pandas datafram instead of numpy array
+        X_train_s = scaler.fit_transform(X_train_g)   # fit on train only
+
+        x_selected_train = permutation_selector(model, X_train_s, X_test_g, y_train_g)[0]               # Remove features from train_x
+        print("Feature select done... begin training")
+        trained_model = mlp_runner(model, x_selected_train, y_train_g)                                   # Fit the model using feature selected training data and combined y_train -> To get general model for multiple nodes.
+        print("Model trained done")
+        for i in values:                                                                             # Iterate through every node in group
+            print("Evaluate on node: ", i)
+            df = list_of_dataframse[translator[i]]                                                   # Current df for node we want to predict 
+            y = df["Active_power"]                                                                   # lower case representing a singe column
+            X = df.drop("Active_power", axis=1)                                                      # Capitol X for representing a 2D matrix
+
+            uu_x, X_test, uu_y, y_test = train_test_split(X, 
+                                                          y, 
+                                                          test_size=0.1, 
+                                                          random_state=42, 
+                                                          shuffle=False)
+                                                                                       # Do 90/10 datasplit on current node. Only store X_test and Y_test
+            X_test_s = scaler.transform(X_test)         # reuse train statistics
+            x_selected_test = permutation_selector(model, X_train_g, X_test_s, y_train_g)[1]              # Do permutation select with combined X_train and Y_train to unsure same features removed. Only store X_selected test.
+            print("2nd feature done")
+            result = evaluate_model_performance(trained_model, x_selected_test, y_test)              # Calculate scores for combined model on current node test x and test y
+            print(f'node {i}')
+            print(f'MSE {result["test_mse"]}')
+            print(f'RMSE {result["test_rmse"]}')
+            print(f'MAE {result["test_mae"]}')
+            print(f'R^2 {result["test_r2"]}')
+            print(f'Features {result["selected_features"]}')
+            print(f'Training time {result["mean_fit_time"]}')
     
-    # Loops through each models training and prediction and returns the evaluated results in a nested Python dictionary
-    results = {}
-    for name, runner in model_runners.items():
-        trained_model, x_selected_test = runner(X_train, X_test, y_train)
-        results[name] = evaluate_model_performance(trained_model, x_selected_test, y_test)
-    return results
+ # Splitting the data in 90% training data and 10% test data. Shuffle has been set to false which is needed for time series data.
+        
+        # Loops through each models training and prediction and returns the evaluated results in a nested Python dictionary
+
 
 def evaluate_model_performance(trained_model, X_test, y_test):
     '''
@@ -55,11 +107,11 @@ def evaluate_model_performance(trained_model, X_test, y_test):
     best_index = trained_model.best_index_     # Best trained models index for CV results
 
     # The best models hyperparameter combination and its evaluation (for training) metrics extraction inside of the CV results dictionary
-    best_params = trained_model.best_params_
-    train_mse = -cv_results["mean_train_mse"][best_index]  
-    train_rmse = np.sqrt(train_mse)
-    train_mae = -cv_results["mean_train_mae"][best_index]
-    train_r2 = cv_results["mean_train_r2"][best_index]
+    #best_params = trained_model.best_params_
+    #train_mse = -cv_results["mean_train_mse"][best_index]  
+    #train_rmse = np.sqrt(train_mse)
+    #train_mae = -cv_results["mean_train_mae"][best_index]
+    #train_r2 = cv_results["mean_train_r2"][best_index]
     mean_fit_time = cv_results["mean_fit_time"][best_index] # measured in seconds
     
     # The best models evaluation metrics on how it performed during the testing phase
@@ -73,19 +125,12 @@ def evaluate_model_performance(trained_model, X_test, y_test):
 
     # Return the results in a dictionary, which can be indexed in later, using the models identifier, specified in the global "model_runners" variable
     return {
-        "best_params": best_params,
-        "cv_training_mse": train_mse,
-        "cv_training_rmse": train_rmse,
-        "cv_training_mae": train_mae,
-        "cv_training_r2": train_r2,
         "test_mse": test_mse,
         "test_rmse": test_rmse,
         "test_mae": test_mae,
         "test_r2": test_r2,
         "mean_fit_time": mean_fit_time,
         "selected_features": selected_features,
-        "cv_results": cv_results,
-        "best_index": best_index,
     }
 
 def best_performing_model(performance_dict):
@@ -183,14 +228,14 @@ def performance_print_all_models(performance_dict):
     
 if __name__ == "__main__":
     list_of_dataframes = data_clean()                                       # Cleans the data
-    performance_results = run_pipeline(list_of_dataframes)                  # Runs the pipeline
-    best_name, best_rmse = best_performing_model(performance_results)       # Locates the best performing ML model
-    visualize_performance(performance_results, best_name)                   # Visualize performance of best ML model with Pyplot (used to determine fitting)
-    performance_print_all_models(performance_results)                       # Prints performance evaluation metrics of all models
+    run_pipeline(list_of_dataframes)                  # Runs the pipeline
+    #best_name, best_rmse = best_performing_model(performance_results)       # Locates the best performing ML model
+    #visualize_performance(performance_results, best_name)                   # Visualize performance of best ML model with Pyplot (used to determine fitting)
+    #performance_print_all_models(performance_results)                       # Prints performance evaluation metrics of all models
 
     # Best performing model (to give to GridData)
-    print("\n" + "=" * 60)
-    print(f"Best model: {best_name}")
-    print(f"Test RMSE:  {best_rmse:.4f}")
-    print("=" * 60)
-    plt.show()
+    #print("\n" + "=" * 60)
+    #print(f"Best model: {best_name}")
+    #print(f"Test RMSE:  {best_rmse:.4f}")
+    #print("=" * 60)
+    #plt.show()

@@ -141,7 +141,6 @@ def visualize_performance(performance_dict, best_name):
     plt.title("Training vs Validation RMSE")
     plt.xticks(folds)
     plt.legend(title="Model Performance", loc="best")
-    
 
 def performance_print_all_models(performance_dict):
     ''' 

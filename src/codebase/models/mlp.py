@@ -7,23 +7,6 @@ from scipy.stats import loguniform
 from src.codebase.utils.hyper_tuning import randomized_search_CV
 from sklearn.exceptions import ConvergenceWarning
 
-# Set up a distribution
-param_dist = {
-    "hidden_layer_sizes": [(8,),        # 8^1
-                           (16,),       # 8^2
-                           (32,),       # 8^3
-                           (64,),       # 8^4
-                           (128,),      # 8^5
-                           (256,),      # 8^6
-                           (512,)       # 8^7
-                           ],             
-    "alpha": loguniform(1e-5, 1e-1),
-    "batch_size": ["auto"],
-    "learning_rate_init": loguniform(5e-4, 1e-1),
-    "shuffle": [False],
-    "random_state": [42],
-}
-
 def mlp_runner(X_train, X_test, y_train):
     # Hides runtime-warnings from sklearn's extmath module
     warnings.filterwarnings("ignore", category=RuntimeWarning, module="sklearn.utils.extmath")
@@ -31,6 +14,23 @@ def mlp_runner(X_train, X_test, y_train):
 
     # Ceates a MLP model
     model = MLP(random_state=42)
+
+    # Set up a distribution
+    param_dist = {
+        "hidden_layer_sizes": [(8,),        # 8^1
+                            (16,),       # 8^2
+                            (32,),       # 8^3
+                            (64,),       # 8^4
+                            (128,),      # 8^5
+                            (256,),      # 8^6
+                            (512,)       # 8^7
+                            ],             
+        "alpha": loguniform(1e-5, 1e-1),
+        "batch_size": ["auto"],
+        "learning_rate_init": loguniform(5e-4, 1e-1),
+        "shuffle": [False],
+        "random_state": [42],
+    }
 
     # Get a scaler, that normalizes the X-values
     scaler = StandardScaler()

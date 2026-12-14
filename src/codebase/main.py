@@ -6,11 +6,10 @@ from src.codebase.utils.data_clean import data_clean
 from src.codebase.models.mlp import mlp_runner
 from src.codebase.models.gb import gb_runner
 from src.codebase.models.rf import rf_runner
-from src.codebase.models.lagged import lagged_value_model
+from src.codebase.models.lagged import lagged_value_runner
 
 # Add key value pairs to this dictionary, if more models are to be added to the pipeline
-model_runners = {"MLP": mlp_runner} # Dictionary where the key is a models identifier (name) and the value is the function object for the ML model acquired through import from the ML Python file.  
-# , "RF": rf_runner, "GB": gb_runner, "Lagged": lagged_value_model
+model_runners = {"MLP": mlp_runner, "RF": rf_runner, "GB": gb_runner, "Lagged": lagged_value_runner} # Dictionary where the key is a models identifier (name) and the value is the function object for the ML model acquired through import from the ML Python file.  
 
 def run_pipeline(list_of_dataframse):  
     '''

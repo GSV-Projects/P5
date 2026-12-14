@@ -1,8 +1,6 @@
 import time
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 
-
-
 class LaggedValueModel:
     '''
     Class that imitates a model object so we can predict using this model
@@ -13,8 +11,7 @@ class LaggedValueModel:
     def predict(self, X):
         return X[self.lag_column]
 
-
-def lagged_value_model(x_train, x_test, y_train):
+def lagged_value_runner(x_train, x_test, y_train):
     '''
     Function for running the pipeline for random forest. Feature selection -> Hyperparameter tuning
 

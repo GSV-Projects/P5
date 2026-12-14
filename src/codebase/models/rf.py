@@ -1,6 +1,6 @@
 from sklearn.ensemble import RandomForestRegressor
-from utils.feature_selection import permutation_selector
-from utils.hyper_tuning import randomized_search_CV
+from src.codebase.utils.feature_selection import permutation_selector
+from src.codebase.utils.hyper_tuning import randomized_search_CV
 from scipy.stats import randint
 
 def rf_runner(x_train, x_test, y_train):
@@ -19,7 +19,7 @@ def rf_runner(x_train, x_test, y_train):
     '''
 
     # Baseline model to use
-    RF = RandomForestRegressor()
+    RF = RandomForestRegressor(random_state=42)
 
     lower_limit = int(x_train.shape[0] * 0.0025)
     upper_limit = int(x_train.shape[0] * 0.01)

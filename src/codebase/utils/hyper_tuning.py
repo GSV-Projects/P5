@@ -40,7 +40,7 @@ def randomized_search_CV(model, params, set_candidates, training_data, training_
         scoring = {
         "mse": "neg_mean_squared_error",
         "mae": "neg_mean_absolute_error",
-        "r2": "r2",
+        "r2": "r2"
         },
         refit="mse",
         return_train_score=True,

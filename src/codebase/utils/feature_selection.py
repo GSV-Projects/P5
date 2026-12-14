@@ -21,7 +21,6 @@ def mutual(x_train: pd.DataFrame, x_test, y_train: pd.Series, threshold = 0.05):
     '''
 
     feature_group = [["weekday_sin", 'weekday_cos'], ['hour_sin', 'hour_cos']] # Groups sin and cos features to not delete on without the other
-
     
     mi_scores = mutual_info_regression(x_train, y_train) # Estimate the mutial information
 
@@ -74,7 +73,7 @@ def sequential_selector(model, X_train, x_test, y_train):
         n_features_to_select="auto",
         direction="forward",
         scoring="neg_mean_squared_error",
-        cv=TimeSeriesSplit(n_splits=5, test_size=96),
+        cv=TimeSeriesSplit(n_splits=8),
         n_jobs=-1,
         tol=0.001
     )
@@ -94,7 +93,6 @@ def sequential_selector(model, X_train, x_test, y_train):
     print("Number selected:", len(selected_features))
 
     return x_selected_train, x_selected_test
-
 
 def permutation_selector(model, x_train, x_test, y_train, threshold = 0):
     '''
@@ -124,8 +122,7 @@ def permutation_selector(model, x_train, x_test, y_train, threshold = 0):
     r = permutation_importance(
         model, x_val, y_val,
         n_repeats=20,
-        random_state=42,
-        scoring="neg_mean_squared_error"
+        random_state=42
     )
 
     # Keep features whose importance exceeds the threshold
@@ -145,13 +142,8 @@ def permutation_selector(model, x_train, x_test, y_train, threshold = 0):
     x_selected_train = x_train.iloc[:, selected_indices]
     x_selected_test = x_test.iloc[:, selected_indices]
 
-    #print(f"Selected {len(x_selected_train.columns)} of {len(columns)} features:")
-    #print(list(x_selected_train.columns))
-    #print("\n")
-
     # Return the training and test datasets containing only selected features.
     return x_selected_train, x_selected_test
-
 
 def RFE_selector(model, x_train, x_test, y_train):
     '''

@@ -25,7 +25,7 @@ def run_pipeline(list_of_dataframse):
         dictionary: nested Python dictionary, where the outer part of the dictionary contains the model_runners identifiers like, `mlp`, `gb` & `rf`. The inner part of the dictionary are Python dictionaries for each model containing its hyperparameters and evaluation metrics.
     '''
     
-    df = list_of_dataframse[0]                  # Change this with grouping of nodes when needed. This node is currently node 32
+    df = list_of_dataframse[1]                  # Change this with grouping of nodes when needed. This node is currently node 25
     y = df["Active_power"]                      # lower case representing a singe column
     X = df.drop("Active_power", axis=1)         # Capitol X for representing a 2D matrix
 
@@ -119,13 +119,13 @@ def visualize_performance(performance_dict, best_name):
 
     # Iterates the CV results dictionary and gathers points for each value for the training MSE value found in each split. Used for plottig purposes.
     train_mse = [
-    -cv_results[f"split{i}_train_mse"][best_index]
-    for i in range(8)
+        np.sqrt(-cv_results[f"split{i}_train_mse"][best_index])
+        for i in range(8)
     ]
 
     # Iterates the CV results dictionary and gathers points for each value for the testing/validation MSE value found in each split. Used for plottig purposes.
     validation_mse = [
-        -cv_results[f"split{i}_test_mse"][best_index]
+        np.sqrt(-cv_results[f"split{i}_test_mse"][best_index])
         for i in range(8)
     ]
 
@@ -134,14 +134,14 @@ def visualize_performance(performance_dict, best_name):
 
     # Pyplot plotting
     plt.figure(figsize=(10, 6))
-    plt.plot(folds, train_mse, marker="o", label="Training MSE")
-    plt.plot(folds, validation_mse, marker="o", label="Validation MSE")
+    plt.plot(folds, train_mse, marker="o", label="Training RMSE")
+    plt.plot(folds, validation_mse, marker="o", label="Validation RMSE")
     plt.xlabel("TimeSeriesSplit Fold")
-    plt.ylabel("MSE")
-    plt.title("Training vs Validation MSE")
+    plt.ylabel("RMSE")
+    plt.title("Training vs Validation RMSE")
     plt.xticks(folds)
     plt.legend(title="Model Performance", loc="best")
-    plt.show()
+    
 
 def performance_print_all_models(performance_dict):
     ''' 
@@ -195,3 +195,4 @@ if __name__ == "__main__":
     print(f"Best model: {best_name}")
     print(f"Test RMSE:  {best_rmse:.4f}")
     print("=" * 60)
+    plt.show()

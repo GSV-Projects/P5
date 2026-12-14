@@ -42,6 +42,6 @@ def mlp_runner(X_train, X_test, y_train):
     x_selected_train, x_selected_test = permutation_selector(model, X_train_s, X_test_s, y_train)
 
     #grid = gridSearch_CV(model, param_grid, X_train_s, y_train)
-    grid = randomized_search_CV(model, param_dist, 12, x_selected_train, y_train)
+    grid = randomized_search_CV(model, param_dist, 20, x_selected_train, y_train)
 
     return grid, x_selected_test

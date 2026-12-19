@@ -100,9 +100,7 @@ def extract_and_clean(df, dfAPI):
 
         frames.append(new_df)
 
-# Drop rows containing NA values from EVERY node
+    # Drop rows containing NA values from EVERY node
     for i in range(len(frames)):
         frames[i] = frames[i].drop(index=NAindex).reset_index(drop=True)
     return frames
-
-dfs = data_clean()

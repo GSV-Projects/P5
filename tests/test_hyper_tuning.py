@@ -2,6 +2,10 @@ from unittest.mock import MagicMock, patch
 from src.codebase.utils.hyper_tuning import randomized_search_CV
 
 def test_randomized_search_CV():
+    '''
+    Test to see if RandomizedSearchCV is called with the right setup, calls fit on the data and returns a fitted estimator.
+    '''
+    
     # Create dummy inputs for the function
     model = MagicMock()
     params = {"n_estimators": [100, 200]}

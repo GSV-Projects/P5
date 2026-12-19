@@ -24,7 +24,7 @@ def run_pipeline(list_of_dataframse):
         dictionary: nested Python dictionary, where the outer part of the dictionary contains the model_runners identifiers like, `mlp`, `gb` & `rf`. The inner part of the dictionary are Python dictionaries for each model containing its hyperparameters and evaluation metrics.
     '''
     
-    df = list_of_dataframse[1]                  # Change this with grouping of nodes when needed. This node is currently node 25
+    df = list_of_dataframse[1]                  # Change this with grouping of nodes when needed.
     y = df["Active_power"]                      # lower case representing a singe column
     X = df.drop("Active_power", axis=1)         # Capitol X for representing a 2D matrix
 

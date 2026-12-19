@@ -1,5 +1,14 @@
 # P5: Active Power Forecasting
 
+## Collaborators
+
+- Frederik Sperling Schacksen (https://github.com/FrederikSperling)
+- Mathias Østerskov Kejser (https://github.com/GakkiOne)
+- David Henning Bach (https://github.com/DrMachoo)
+- Mads Møller Pedersen (https://github.com/MadsMoneyCrank)
+- Victoria Myrup Pedersen (https://github.com/Venil0u)
+- William Strandby Bauer (https://github.com/TheGingong)
+
 This project compares machine-learning models for predicting active power from historical power measurements and weather data. It evaluates MLP, Random Forest, Gradient Boosting, and lagged-value models, then prints their performance metrics and plots the best model's results.
 
 ## Requirements

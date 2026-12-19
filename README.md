@@ -20,3 +20,11 @@ python -m src.codebase.main
 ```
 
 The program prints model evaluation metrics and opens a plot comparing training and validation performance for the best-performing model.
+
+## Tests
+
+Run the unit tests from the repository root with:
+
+```bash
+python -m pytest
+```

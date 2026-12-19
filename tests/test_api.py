@@ -1,13 +1,6 @@
-
-import numpy as np
 from unittest.mock import patch, MagicMock
-from types import SimpleNamespace
-from src.codebase.utils.api import request_api_meteo
 from src.codebase.utils.api import api_client_openmeteo
-import pandas as pd
 from unittest.mock import patch, MagicMock
-
-
 
 def test_api_client_openmeteo_returns_first_response():
     '''
@@ -56,5 +49,3 @@ def test_api_client_openmeteo_returns_first_response():
         assert kwargs["params"]["latitude"] == 48.699287
         assert kwargs["params"]["longitude"] == 12.651101
         assert kwargs["params"]["timezone"] == "Europe/Berlin"
-
-

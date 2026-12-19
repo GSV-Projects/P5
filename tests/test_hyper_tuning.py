@@ -1,7 +1,5 @@
 from unittest.mock import MagicMock, patch
-
 from src.codebase.utils.hyper_tuning import randomized_search_CV
-
 
 def test_randomized_search_CV():
     # Create dummy inputs for the function

@@ -19,11 +19,6 @@ def sample_data():
 
     return x_train, x_test, y_train
 
-import numpy as np
-import pandas as pd
-import pytest
-
-
 @pytest.fixture
 def feature_data():
     x_train = pd.DataFrame({

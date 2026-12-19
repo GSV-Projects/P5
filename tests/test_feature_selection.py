@@ -6,12 +6,10 @@ from src.codebase.utils.feature_selection import mutual
 from src.codebase.utils.feature_selection import RFE_selector
 from src.codebase.utils.feature_selection import RFECV_selector
 
-
 # Ignore warnings about the deprecation of the inplace Dataframe keyword drop()
 pytestmark = pytest.mark.filterwarnings(
     "ignore:The inplace keyword in DataFrame.drop is deprecated:Warning"
 )
-
 
 def test_mutual_removes_features_below_threshold(feature_data):
     '''

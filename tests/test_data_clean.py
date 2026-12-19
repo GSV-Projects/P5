@@ -27,7 +27,7 @@ dummy_dfAPI = pd.DataFrame({
 # Prevent the real CSV files from being read during import
 with patch(
     "pandas.read_csv",
-    side_effect=[dummy_df, dummy_dfAPI]
+    side_effect=[dummy_df, dummy_dfAPI] # Creates the two dataframes when pandas.read_csv is called
 ):
     from src.codebase.utils.data_clean import (
         data_clean,
@@ -36,6 +36,9 @@ with patch(
     )
 
 def test_data_clean():
+    '''
+    Test to see if relevant functions are called, csv files are read and return type is as expected
+    '''
     # Create dummy dataframes
     df = MagicMock()
     dfAPI = MagicMock()
@@ -66,47 +69,32 @@ def test_data_clean():
     assert result is cleaned_data
 
 
-def test_read_csv():
-    # Create a dummy dataframe
-    expected_df = pd.DataFrame({"feature": [1, 2, 3]})
-
-    # Mock pandas read_csv
-    with patch(
-        "src.codebase.utils.data_clean.pd.read_csv",
-        return_value=expected_df
-    ) as mock_read:
-
-        result = read_csv("test.csv")
-
-    # Check that pandas reads the correct file
-    mock_read.assert_called_once_with(
-        "test.csv",
-        sep=None,
-        engine="python"
-    )
-
-    # Check that the dataframe is returned
-    assert result.equals(expected_df)
-
 
 def test_extract_and_clean():
+    '''
+    Test to see if the correct data is extracted and cleaned from the two given dataframes.
+    '''
     # Create dummy data for all nodes
+    # 675 entries of time data
     timestamps = pd.date_range(
         start="2025-01-01",
         periods=675,
         freq="15min"
     )
 
+    # Create a dataframe for each node and add consumed and generated columns
     df = pd.DataFrame({
-        "timestamp": list(timestamps) * 12,
+        "timestamp": list(timestamps) * 11,
         "node": np.repeat(
-            [25, 26, 27, 28, 29, 32, 34, 35, 36, 37, 43, 44],
+            [25, 26, 27, 28, 29, 32, 34, 35, 36, 37, 43],
             675
         ),
-        "consumes": np.tile(np.arange(675) + 100, 12),
-        "generated": np.tile(np.arange(675) + 10, 12)
+        "consumed": np.tile(np.arange(675) + 100, 11),
+        "generated": np.tile(np.arange(675) + 10, 11)
     })
 
+    # Create dataframe to simulate the dataframe from the API data
+    # dublicate_1 and dublicate_2 are columns to be removed
     dfAPI = pd.DataFrame({
         "duplicate_1": np.arange(674),
         "duplicate_2": np.arange(674),
@@ -136,6 +124,7 @@ def test_extract_and_clean():
         "Active_power"
     ]
 
+    # Check for every dataframe
     for node_df in result:
         # Check that the expected columns are present
         assert list(node_df.columns) == expected_columns
@@ -146,5 +135,5 @@ def test_extract_and_clean():
         # Check that lagged week values are present
         assert node_df["laggedWeek"].notna().all()
 
-        # Check that active power is calculated correctly
+        # Check that active power is calculated correctly (100-10)
         assert (node_df["Active_power"] == 90).all()

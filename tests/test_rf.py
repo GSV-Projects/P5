@@ -1,9 +1,5 @@
-import pandas as pd
-import numpy as np
 from unittest.mock import patch
 from src.codebase.models.rf import rf_runner
-
-
 
 def test_rf_runner_returns_model_and_test_data(sample_data):
     '''

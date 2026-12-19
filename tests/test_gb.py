@@ -1,7 +1,5 @@
-
 from unittest.mock import patch
 from src.codebase.models.gb import gb_runner
-
 
 def test_gb_runner_returns_model_and_test_data(sample_data):
     '''

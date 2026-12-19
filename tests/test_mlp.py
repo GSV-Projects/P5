@@ -1,8 +1,6 @@
-
 from unittest.mock import patch
 from src.codebase.models.mlp import mlp_runner
 from sklearn.preprocessing import StandardScaler
-
 
 def test_mlp_runner_returns_model_and_test_data(sample_data):
     '''
@@ -84,7 +82,6 @@ def test_mlp_runner_calls_feature_selection(sample_data):
         assert args[2].equals(x_test_s)
         assert args[3] is y_train
 
-
 def test_mlp_runner_calls_hyperparameter_tuning(sample_data):
     '''
     Tests whether the mlp_runner calls the hyperparameter tuning function correctly.
@@ -120,6 +117,6 @@ def test_mlp_runner_calls_hyperparameter_tuning(sample_data):
 
         # Assert that the arguments are as expected.
         assert args[1] is not None  # Parameter distribution
-        assert args[2] == 12         # Number of iterations
+        assert args[2] == 20        # Number of iterations
         assert args[3] is selected_train
         assert args[4] is y_train

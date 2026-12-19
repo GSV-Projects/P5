@@ -93,7 +93,7 @@ def run_pipeline(list_of_dataframse):
         dictionary: nested Python dictionary, where the outer part of the dictionary contains the model_runners identifiers like, `mlp`, `gb` & `rf`. The inner part of the dictionary are Python dictionaries for each model containing its hyperparameters and evaluation metrics.
     '''
     
-    df = list_of_dataframse[9]          # Change this with grouping of nodes when needed. This node is currently node 32
+    df = list_of_dataframse[1]          # Change this with grouping of nodes when needed. This node is currently node 32
     y = df["Active_power"]              # lower case representing a singe column
     X = df.drop("Active_power", axis=1) # Capitol X for representing a 2D matrix
 
@@ -126,11 +126,20 @@ def plot_predictions(results, y_test, start=0, end=672):
     # Only show the chosen part of the test set
     plt.xlim(start, end)
 
-    plt.xlabel("Sample number in test set")
+    # Ticks show the sample number with its timestamp underneath
+    tick_positions = np.linspace(start, min(end, len(y_test) - 1), 9, dtype=int)
+    tick_labels = [
+        y_test.index[pos].strftime('%Y-%m-%d\n%H:%M')
+        for pos in tick_positions
+    ]
+    plt.xticks(tick_positions, tick_labels, fontsize=8)
+
+    plt.xlabel("Timestamp")
     plt.ylabel("Active power")
     plt.title("Actual vs. predicted active power")
     plt.legend()
     plt.grid(True, alpha=0.3)
+    plt.tight_layout()
     plt.show()
 
 
@@ -177,5 +186,5 @@ if __name__ == "__main__":
     print(f"Test RMSE:  {best_rmse:.4f}")
     print("=" * 60)
 
-    plot_predictions(performance_results, y_test, start=2050, end=2250)   
+    plot_predictions(performance_results, y_test, start=320, end=525)   
 

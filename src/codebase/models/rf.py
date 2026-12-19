@@ -27,7 +27,7 @@ def rf_runner(x_train, x_test, y_train):
     # Param distribution for hyperparameter tuning
     param_dist = {
         'n_estimators': [300], # Trees in the forest
-        'max_depth': [None, 10, 20, 30, 40, 50], # Max depth of the trees
+        'max_depth': [None], # Max depth of the trees
         "min_samples_split": randint(lower_limit, upper_limit), # Minimum samples required to make a split
         'min_samples_leaf': randint(lower_limit, upper_limit), # Minimum amount of samples per leaf after a split
         'max_features': ['sqrt', 0.3], # The number of features to consider when splitting

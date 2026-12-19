@@ -51,6 +51,7 @@ def extract_and_clean(df, dfAPI):
 
     frames =[]
     NAindex = []
+    timestamps = []   # NEW: one timestamp series per node
 
     # Create a new dataframe for each node
     for node in nodes:
@@ -99,10 +100,13 @@ def extract_and_clean(df, dfAPI):
         NAindex.extend(new_df.index[new_df.isna().any(axis=1)].tolist())
 
         frames.append(new_df)
+        timestamps.append(Time.reset_index(drop=True))   # NEW
 
 # Drop rows containing NA values from EVERY node
     for i in range(len(frames)):
         frames[i] = frames[i].drop(index=NAindex).reset_index(drop=True)
+        # NEW: put the matching timestamps back as the index, after the drop
+        ts = timestamps[i].drop(index=NAindex).reset_index(drop=True)
+        frames[i].index = pd.DatetimeIndex(ts)
     return frames
 
-dfs = data_clean()

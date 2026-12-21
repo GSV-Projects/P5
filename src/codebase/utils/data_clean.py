@@ -13,9 +13,9 @@ def data_clean():
         list: list of Dataframes for all nodes, with features and active power.
     '''
     List_of_DF = [] 
-    df = read_csv("src/data/PowerMeasurement2025.csv") # Read data from GridData csv
-    dfAPI = read_csv("src/data/api_data.csv") # Read data from API csv
-    List_of_DF = extract_and_clean(df, dfAPI) # Extract and clean the features and put in datafram
+    df = read_csv("src/data/PowerMeasurement2025.csv")  # Read data from GridData csv
+    dfAPI = read_csv("src/data/api_data.csv")           # Read data from API csv
+    List_of_DF = extract_and_clean(df, dfAPI)           # Extract and clean the features and put in datafram
     
     return List_of_DF
 
@@ -95,6 +95,7 @@ def extract_and_clean(df, dfAPI):
 
         # Concatinates the created dataframe with the API dataframe and then concatinates active power as a column in the end
         new_df = pd.concat([X.reset_index(drop=True), dfAPI.reset_index(drop=True), pd.DataFrame({"Active_power": y}).reset_index(drop=True)],axis=1)
+        
         # Find rows containing NA values in this node
         NAindex.extend(new_df.index[new_df.isna().any(axis=1)].tolist())
 

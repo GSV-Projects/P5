@@ -37,9 +37,11 @@ def rf_runner(x_train, x_test, y_train):
     }
 
     # Feature selection
+    print("Starting feature selection")
     x_selected_train, x_selected_test = permutation_selector(RF, x_train, x_test, y_train)
 
     # Hyperparameter tuning using the param dictionary defined above
+    print("Starting hyperparameter tuning")
     fitted_model = randomized_search_CV(RF, param_dist, 20, x_selected_train, y_train)
 
     # Return the fitted model and the testing set

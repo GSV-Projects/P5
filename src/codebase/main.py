@@ -11,7 +11,7 @@ from src.codebase.models.lagged import lagged_value_runner
 # Add key value pairs to this dictionary, if more models are to be added to the pipeline
 model_runners = {"MLP": mlp_runner, "RF": rf_runner, "GB": gb_runner, "Lagged": lagged_value_runner} # Dictionary where the key is a models identifier (name) and the value is the function object for the ML model acquired through import from the ML Python file.  
 
-def run_pipeline(list_of_dataframse):  
+def run_pipeline(list_of_dataframe):  
     '''
     The primary function of handling our pipeline for training and testing the machine learning models. 
     This function is responsible for calling the different machine learning model functions with `runner()`, that handle feature selection, best hyperparameter extraction and training of the respective model.
@@ -24,7 +24,7 @@ def run_pipeline(list_of_dataframse):
         dictionary: nested Python dictionary, where the outer part of the dictionary contains the model_runners identifiers like, `mlp`, `gb` & `rf`. The inner part of the dictionary are Python dictionaries for each model containing its hyperparameters and evaluation metrics.
     '''
     
-    df = list_of_dataframse[1]                  # Change this with grouping of nodes when needed. Currently, node 26 is provided.
+    df = list_of_dataframe[1]                  # Change this with grouping of nodes when needed. Currently, node 26 is provided.
     y = df["Active_power"]                      # lower case representing a singe column
     X = df.drop("Active_power", axis=1)         # Capitol X for representing a 2D matrix
 
@@ -33,7 +33,9 @@ def run_pipeline(list_of_dataframse):
     # Loops through each models training and prediction and returns the evaluated results in a nested Python dictionary
     results = {}
     for name, runner in model_runners.items():
+        print("Starting training of:", name)
         trained_model, x_selected_test = runner(X_train, X_test, y_train)
+        print("Training done for", name, "\n")
         results[name] = evaluate_model_performance(trained_model, x_selected_test, y_test)
     return results
 

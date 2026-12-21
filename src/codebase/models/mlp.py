@@ -39,9 +39,11 @@ def mlp_runner(X_train, X_test, y_train):
     X_test_s = scaler.transform(X_test)         # reuse train statistics
 
     # Feature selection
+    print("Starting feature selection")
     x_selected_train, x_selected_test = permutation_selector(model, X_train_s, X_test_s, y_train)
 
     #grid = gridSearch_CV(model, param_grid, X_train_s, y_train)
+    print("Starting hyperparameter tuning")
     grid = randomized_search_CV(model, param_dist, 20, x_selected_train, y_train)
 
     return grid, x_selected_test

@@ -41,9 +41,11 @@ def gb_runner(X_train, X_test, y_train):
         "random_state": [42]
     }
 
+    print("Starting feature selection")
     x_selected_train, x_selected_test = permutation_selector(model, X_train, X_test, y_train)
 
     # Perform hyperparameter.
+    print("Starting hyperparameter tuning")
     grid = randomized_search_CV(model, param_dist, 30, x_selected_train, y_train)
 
     return grid, x_selected_test
